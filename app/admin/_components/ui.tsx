@@ -1,14 +1,28 @@
 import type { ReactNode } from "react";
-import { ChevronDown, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ChevronRight, Trash2 } from "lucide-react";
 
 const inputClass =
-  "mt-1.5 w-full rounded-lg border border-white/10 bg-night px-3 py-2 text-sm normal-case tracking-normal text-bone placeholder:text-smoke/50 transition-colors hover:border-white/20 focus:border-blood focus:outline-none focus:ring-2 focus:ring-blood/25";
+  "mt-2 w-full rounded-lg border border-white/10 bg-night px-3.5 py-2.5 text-sm text-bone shadow-sm placeholder:text-smoke/45 transition-colors hover:border-white/20 focus:border-blood focus:outline-none focus:ring-2 focus:ring-blood/25";
 
-const labelClass = "block text-xs font-medium uppercase tracking-[0.12em] text-smoke";
+const labelClass = "block text-sm font-medium text-bone";
+
+function LabelText({ label, required }: { label: string; required?: boolean }) {
+  return (
+    <span className="flex items-center gap-1">
+      {label}
+      {required ? (
+        <span className="text-blood" aria-hidden="true">
+          *
+        </span>
+      ) : null}
+    </span>
+  );
+}
 
 function Hint({ children }: { children?: ReactNode }) {
   return children ? (
-    <span className="mt-1.5 block text-xs normal-case tracking-normal text-smoke/70">{children}</span>
+    <span className="mt-1.5 block text-xs font-normal leading-5 text-smoke">{children}</span>
   ) : null;
 }
 
@@ -31,7 +45,7 @@ export function Field({
 }) {
   return (
     <label className={labelClass}>
-      {label}
+      <LabelText label={label} required={required} />
       <input
         name={name}
         type={type}
@@ -62,7 +76,7 @@ export function TextArea({
 }) {
   return (
     <label className={labelClass}>
-      {label}
+      <LabelText label={label} required={required} />
       <textarea
         name={name}
         defaultValue={defaultValue}
@@ -93,7 +107,7 @@ export function Select({
 }) {
   return (
     <label className={labelClass}>
-      {label}
+      <LabelText label={label} />
       <select name={name} defaultValue={defaultValue} className={inputClass}>
         {options.map((option) => (
           <option key={option} value={option}>
@@ -106,6 +120,7 @@ export function Select({
   );
 }
 
+/** An on/off switch. Submits "on" when switched on, like a checkbox. */
 export function Checkbox({
   label,
   name,
@@ -118,40 +133,63 @@ export function Checkbox({
   hint?: string;
 }) {
   return (
-    <label className="flex items-start gap-2.5 text-sm text-bone">
-      <input
-        type="checkbox"
-        name={name}
-        defaultChecked={defaultChecked}
-        className="mt-0.5 size-4 shrink-0 rounded accent-blood"
-      />
-      <span>
+    <label className="flex cursor-pointer items-start justify-between gap-4">
+      <span className="text-sm font-medium text-bone">
         {label}
-        {hint ? <span className="mt-1 block text-xs text-smoke/80">{hint}</span> : null}
+        {hint ? <span className="mt-1 block text-xs font-normal leading-5 text-smoke">{hint}</span> : null}
+      </span>
+      <span className="relative mt-0.5 inline-flex shrink-0">
+        <input type="checkbox" name={name} defaultChecked={defaultChecked} className="peer sr-only" />
+        <span
+          aria-hidden="true"
+          className="h-6 w-11 rounded-full bg-white/15 transition-colors peer-checked:bg-blood peer-focus-visible:ring-2 peer-focus-visible:ring-blood/40 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-coal"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute left-0.5 top-0.5 size-5 rounded-full bg-snow shadow transition-transform peer-checked:translate-x-5"
+        />
       </span>
     </label>
   );
 }
 
+const buttonTones = {
+  primary: "bg-blood text-snow shadow-sm hover:bg-[#ff2a24]",
+  danger: "bg-red-600/15 text-red-300 ring-1 ring-inset ring-red-500/40 hover:bg-red-600/25 light:text-red-700",
+  quiet: "text-bone ring-1 ring-inset ring-white/15 hover:bg-white/5",
+};
+const buttonBase =
+  "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors";
+
 export function SubmitButton({
   children,
   tone = "primary",
+  full = false,
 }: {
   children: ReactNode;
-  tone?: "primary" | "danger" | "quiet";
+  tone?: keyof typeof buttonTones;
+  full?: boolean;
 }) {
-  const tones = {
-    primary: "bg-blood text-snow hover:bg-[#ff2a24]",
-    danger: "bg-red-600/15 text-red-300 ring-1 ring-inset ring-red-500/40 hover:bg-red-600/25 light:text-red-700",
-    quiet: "text-bone ring-1 ring-inset ring-white/15 hover:bg-white/5",
-  };
   return (
-    <button
-      type="submit"
-      className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${tones[tone]}`}
-    >
+    <button type="submit" className={`${buttonBase} ${buttonTones[tone]} ${full ? "w-full" : ""}`}>
       {children}
     </button>
+  );
+}
+
+export function LinkButton({
+  href,
+  children,
+  tone = "primary",
+}: {
+  href: string;
+  children: ReactNode;
+  tone?: keyof typeof buttonTones;
+}) {
+  return (
+    <Link href={href} className={`${buttonBase} ${buttonTones[tone]}`}>
+      {children}
+    </Link>
   );
 }
 
@@ -196,14 +234,32 @@ export function Banner({
 export function PageTitle({
   title,
   description,
+  back,
+  action,
 }: {
   title: string;
   description?: string;
+  back?: { href: string; label: string };
+  action?: ReactNode;
 }) {
   return (
-    <header className="mb-8 border-b border-white/10 pb-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-white">{title}</h1>
-      {description ? <p className="mt-2 max-w-[62ch] text-sm leading-6 text-smoke">{description}</p> : null}
+    <header className="mb-8">
+      {back ? (
+        <Link
+          href={back.href}
+          className="mb-4 inline-flex items-center gap-1.5 text-sm text-smoke transition-colors hover:text-bone"
+        >
+          <ArrowLeft size={15} aria-hidden="true" />
+          {back.label}
+        </Link>
+      ) : null}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{title}</h1>
+          {description ? <p className="mt-2 max-w-[62ch] text-sm leading-6 text-smoke">{description}</p> : null}
+        </div>
+        {action}
+      </div>
     </header>
   );
 }
@@ -230,89 +286,16 @@ export function NoDatabase() {
   );
 }
 
-/** A "+ Add new" panel that opens the create form. Place it above the list. */
-export function AddNew({
-  label,
-  children,
-  defaultOpen = false,
-}: {
-  label: string;
-  children: ReactNode;
-  defaultOpen?: boolean;
-}) {
-  return (
-    <details
-      className="group mb-8 rounded-xl border border-white/10 bg-coal open:border-blood/40"
-      open={defaultOpen}
-    >
-      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
-        <span
-          aria-hidden="true"
-          className="flex size-7 items-center justify-center rounded-md bg-blood text-snow"
-        >
-          <Plus size={16} strokeWidth={2.5} />
-        </span>
-        Add new {label}
-        <ChevronDown
-          size={16}
-          aria-hidden="true"
-          className="ml-auto text-smoke transition-transform group-open:rotate-180"
-        />
-      </summary>
-      <div className="space-y-5 border-t border-white/10 p-5">{children}</div>
-    </details>
-  );
-}
-
-/** One editable row: a collapsed summary that expands into the edit form. */
-export function EditableItem({
-  summary,
-  children,
-  deleteAction,
-  id,
-}: {
-  summary: ReactNode;
-  children: ReactNode;
-  deleteAction: (formData: FormData) => void | Promise<void>;
-  id: number;
-}) {
-  return (
-    <details className="group rounded-xl border border-white/10 bg-coal transition-colors open:border-white/20">
-      <summary className="flex cursor-pointer select-none list-none items-center gap-3 rounded-xl px-4 py-3 text-sm text-bone transition-colors hover:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0 flex-1">{summary}</span>
-        <ChevronDown
-          size={16}
-          aria-hidden="true"
-          className="shrink-0 text-smoke transition-transform group-open:rotate-180"
-        />
-      </summary>
-      <div className="space-y-5 border-t border-white/10 p-5">
-        {children}
-
-        <details className="border-t border-white/10 pt-4 text-sm">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-red-300 hover:text-red-200 light:text-red-700 [&::-webkit-details-marker]:hidden">
-            <Trash2 size={14} aria-hidden="true" />
-            Delete…
-          </summary>
-          <form action={deleteAction} className="mt-3 flex flex-wrap items-center gap-3">
-            <input type="hidden" name="id" value={id} />
-            <span className="text-smoke">This cannot be undone.</span>
-            <SubmitButton tone="danger">Yes, delete</SubmitButton>
-          </form>
-        </details>
-      </div>
-    </details>
-  );
-}
-
-/** The collapsed view of one list row: icon, title, a muted line and badges. */
-export function ItemSummary({
+/** A clickable list row that opens the edit page. */
+export function ListRow({
+  href,
   icon,
   title,
   subtitle,
   meta,
   badges,
 }: {
+  href: string;
   icon?: ReactNode;
   title: ReactNode;
   subtitle?: ReactNode;
@@ -320,30 +303,59 @@ export function ItemSummary({
   badges?: ReactNode;
 }) {
   return (
-    <span className="flex min-w-0 items-center gap-3.5">
-      {icon ? (
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-night text-blood"
-        >
-          {icon}
+    <li>
+      <Link
+        href={href}
+        className="group flex items-center gap-4 px-4 py-4 transition-colors hover:bg-white/[0.03] sm:px-5"
+      >
+        {icon ? (
+          <span
+            aria-hidden="true"
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-night text-blood"
+          >
+            {icon}
+          </span>
+        ) : null}
+        <span className="min-w-0 flex-1">
+          <span className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="truncate font-medium text-white">{title}</span>
+            {badges}
+          </span>
+          {typeof subtitle === "string" ? (
+            subtitle ? <span className="mt-1 block truncate text-sm text-smoke">{subtitle}</span> : null
+          ) : (
+            subtitle
+          )}
         </span>
-      ) : null}
-      <span className="min-w-0 flex-1">
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate font-medium text-white">{title}</span>
-          {badges}
+        {meta ? <span className="hidden shrink-0 text-xs text-smoke sm:block">{meta}</span> : null}
+        <span className="hidden shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-smoke ring-1 ring-inset ring-white/10 transition-colors group-hover:text-bone group-hover:ring-white/25 sm:inline-flex">
+          Edit
         </span>
-        {typeof subtitle === "string" ? (
-          subtitle ? <span className="mt-0.5 block truncate text-xs text-smoke">{subtitle}</span> : null
-        ) : (
-          subtitle
-        )}
-      </span>
-      {meta ? (
-        <span className="hidden shrink-0 font-mono text-xs text-smoke sm:block">{meta}</span>
-      ) : null}
-    </span>
+        <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-smoke sm:hidden" />
+      </Link>
+    </li>
+  );
+}
+
+/** The card that holds list rows, with a count in its header. */
+export function ListCard({
+  count,
+  singular,
+  plural,
+  children,
+}: {
+  count: number;
+  singular: string;
+  plural: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-xl border border-white/10 bg-coal">
+      <p className="border-b border-white/10 px-4 py-3 text-xs font-medium uppercase tracking-[0.12em] text-smoke sm:px-5">
+        {count} {count === 1 ? singular : plural}
+      </p>
+      <ul className="divide-y divide-white/10">{children}</ul>
+    </section>
   );
 }
 
@@ -361,49 +373,126 @@ export function Badge({
   };
   return (
     <span
-      className={`shrink-0 rounded-full px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-wider ${tones[tone]}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider ${tones[tone]}`}
     >
+      {tone === "success" ? <span className="size-1.5 rounded-full bg-current" aria-hidden="true" /> : null}
       {children}
     </span>
   );
 }
 
-/** "4 projects" above a list. */
-export function ListHeader({ count, singular, plural }: { count: number; singular: string; plural: string }) {
+/** Small tags, for skills and tech lists. */
+export function Chips({ items, max }: { items: string; max?: number }) {
+  const list = items
+    .split(/[,\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+  if (list.length === 0) return null;
+  const shown = max ? list.slice(0, max) : list;
   return (
-    <p className="mb-3 text-xs font-medium uppercase tracking-[0.12em] text-smoke">
-      {count} {count === 1 ? singular : plural}
-    </p>
+    <span className="mt-2 flex flex-wrap gap-1.5">
+      {shown.map((item) => (
+        <span
+          key={item}
+          className="rounded-md border border-white/10 bg-night px-2 py-0.5 text-[0.7rem] text-bone/85"
+        >
+          {item}
+        </span>
+      ))}
+      {list.length > shown.length ? (
+        <span className="px-1 py-0.5 text-[0.7rem] text-smoke">+{list.length - shown.length}</span>
+      ) : null}
+    </span>
   );
 }
 
-/** A titled group of fields inside a form. */
+/** Edit page: one form, with the sections on the left and a sticky sidebar on the right. */
+export function EditorForm({
+  action,
+  main,
+  side,
+}: {
+  action: (formData: FormData) => void | Promise<void>;
+  main: ReactNode;
+  side: ReactNode;
+}) {
+  return (
+    <form action={action} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <div className="space-y-6">{main}</div>
+      <aside className="space-y-6 lg:sticky lg:top-8">{side}</aside>
+    </form>
+  );
+}
+
+/** One card of a form, with a title and an optional line under it. */
 export function FormSection({
   title,
+  description,
   children,
   columns = 2,
 }: {
   title: string;
+  description?: string;
   children: ReactNode;
   columns?: 1 | 2 | 3;
 }) {
   const grid = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" }[columns];
   return (
-    <fieldset className="space-y-4">
-      <legend className="mb-4 flex w-full items-center gap-3 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-blood">
-        {title}
-        <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
-      </legend>
-      <div className={`grid gap-4 ${grid}`}>{children}</div>
-    </fieldset>
+    <section className="rounded-xl border border-white/10 bg-coal">
+      <header className="border-b border-white/10 px-5 py-4">
+        <h2 className="text-sm font-semibold text-white">{title}</h2>
+        {description ? <p className="mt-1 text-xs leading-5 text-smoke">{description}</p> : null}
+      </header>
+      <div className={`grid gap-5 p-5 ${grid}`}>{children}</div>
+    </section>
   );
 }
 
-/** The bottom bar of a form, with the save button on the right. */
-export function FormActions({ children }: { children: ReactNode }) {
+/** The sidebar card with the save button and any settings. */
+export function SaveCard({
+  children,
+  button,
+  note,
+}: {
+  children?: ReactNode;
+  button: string;
+  note?: string;
+}) {
   return (
-    <div className="flex flex-wrap items-center justify-end gap-3 border-t border-white/10 pt-5">
-      {children}
-    </div>
+    <section className="rounded-xl border border-white/10 bg-coal p-5">
+      {children ? <div className="mb-5 space-y-5">{children}</div> : null}
+      <SubmitButton full>{button}</SubmitButton>
+      {note ? <p className="mt-3 text-center text-xs text-smoke">{note}</p> : null}
+    </section>
+  );
+}
+
+/**
+ * Delete with a second click to confirm. Sits inside the edit form and sends
+ * that form (which holds the hidden id) to the delete action instead.
+ */
+export function DangerZone({
+  action,
+  label,
+}: {
+  action: (formData: FormData) => void | Promise<void>;
+  label: string;
+}) {
+  return (
+    <details className="rounded-xl border border-red-500/20 bg-red-500/[0.04] p-5">
+      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-red-300 light:text-red-700 [&::-webkit-details-marker]:hidden">
+        <Trash2 size={15} aria-hidden="true" />
+        Delete {label}
+      </summary>
+      <p className="mt-4 text-xs leading-5 text-smoke">This removes it from the site. It cannot be undone.</p>
+      <button
+        type="submit"
+        formAction={action}
+        formNoValidate
+        className={`${buttonBase} ${buttonTones.danger} mt-3 w-full`}
+      >
+        Yes, delete {label}
+      </button>
+    </details>
   );
 }

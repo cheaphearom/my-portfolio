@@ -1,49 +1,16 @@
 import { asc } from "drizzle-orm";
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, Plus } from "lucide-react";
 import { requireAdmin } from "../../../lib/auth/session";
 import { getDb, hasDatabase, schema } from "../../../lib/db";
-import type { EducationRow } from "../../../lib/db/schema";
 import {
-  AddNew,
   Banner,
-  EditableItem,
   EmptyState,
-  Field,
-  FormActions,
-  FormSection,
-  ItemSummary,
-  ListHeader,
+  LinkButton,
+  ListCard,
+  ListRow,
   NoDatabase,
   PageTitle,
-  SubmitButton,
-  TextArea,
 } from "../../_components/ui";
-import {
-  createEducation,
-  deleteEducation,
-  updateEducation,
-} from "../../actions";
-
-function EducationFields({ entry }: { entry?: EducationRow }) {
-  return (
-    <>
-      <FormSection title="School">
-        <Field label="School" name="school" defaultValue={entry?.school} required />
-        <Field label="Degree / certificate" name="degree" defaultValue={entry?.degree} />
-      </FormSection>
-
-      <FormSection title="Years" columns={3}>
-        <Field label="Start year" name="startYear" defaultValue={entry?.startYear} placeholder="2021" />
-        <Field label="End year" name="endYear" defaultValue={entry?.endYear} placeholder="2023" />
-        <Field label="Sort order" name="sortOrder" type="number" defaultValue={entry?.sortOrder ?? 0} />
-      </FormSection>
-
-      <FormSection title="Notes" columns={1}>
-        <TextArea label="What you studied or achieved" name="notes" rows={3} defaultValue={entry?.notes} />
-      </FormSection>
-    </>
-  );
-}
 
 export default async function EducationPage({
   searchParams,
@@ -64,47 +31,32 @@ export default async function EducationPage({
     <>
       <PageTitle
         title="Education"
-        description="Schools, degrees and certifications shown on the About page."
+        description="Schools, degrees and certificates shown on the About page."
+        action={
+          <LinkButton href="/admin/education/new">
+            <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
+            New entry
+          </LinkButton>
+        }
       />
       <Banner saved={saved} error={error} />
 
-      <AddNew label="education" defaultOpen={rows.length === 0}>
-        <form action={createEducation} className="space-y-8">
-          <EducationFields />
-          <FormActions>
-            <SubmitButton>Add entry</SubmitButton>
-          </FormActions>
-        </form>
-      </AddNew>
-
-      <ListHeader count={rows.length} singular="entry" plural="entries" />
-      <div className="space-y-2">
-        {rows.map((entry) => (
-          <EditableItem
-            key={entry.id}
-            id={entry.id}
-            deleteAction={deleteEducation}
-            summary={
-              <ItemSummary
-                icon={<GraduationCap size={18} strokeWidth={1.75} />}
-                title={entry.degree || entry.school}
-                subtitle={entry.degree ? entry.school : entry.notes}
-                meta={[entry.startYear, entry.endYear].filter(Boolean).join(" – ")}
-              />
-            }
-          >
-            <form action={updateEducation} className="space-y-8">
-              <input type="hidden" name="id" value={entry.id} />
-              <EducationFields entry={entry} />
-              <FormActions>
-                <SubmitButton>Save changes</SubmitButton>
-              </FormActions>
-            </form>
-          </EditableItem>
-        ))}
-
-        {rows.length === 0 ? <EmptyState>No education yet. Add your first entry above.</EmptyState> : null}
-      </div>
+      {rows.length === 0 ? (
+        <EmptyState>No education yet. Use “New entry” to add your first one.</EmptyState>
+      ) : (
+        <ListCard count={rows.length} singular="entry" plural="entries">
+          {rows.map((entry) => (
+            <ListRow
+              key={entry.id}
+              href={`/admin/education/${entry.id}`}
+              icon={<GraduationCap size={20} strokeWidth={1.75} />}
+              title={entry.degree || entry.school}
+              subtitle={entry.degree ? entry.school : entry.notes}
+              meta={[entry.startYear, entry.endYear].filter(Boolean).join(" – ")}
+            />
+          ))}
+        </ListCard>
+      )}
     </>
   );
 }
