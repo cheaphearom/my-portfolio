@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { canOptimize } from "../../lib/images";
 import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import SiteNav from "../../components/SiteNav";
@@ -83,7 +84,7 @@ export default async function ProjectPage({
           {project.images.length > 0 ? (
             <section className="mt-10 space-y-6" aria-label="Screenshots">
               {project.images.map((src) =>
-                src.startsWith("/") ? (
+                canOptimize(src) ? (
                   <div
                     key={src}
                     className="relative aspect-[16/9] overflow-hidden border border-white/10 bg-coal"
@@ -97,7 +98,7 @@ export default async function ProjectPage({
                     />
                   </div>
                 ) : (
-                  // Remote images are not in next.config remotePatterns, so use a plain img.
+                  // Other remote links are not in next.config remotePatterns, so use a plain img.
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     key={src}
