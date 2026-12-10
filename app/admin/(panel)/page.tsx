@@ -76,7 +76,7 @@ export default async function DashboardPage() {
             <Mail size={16} aria-hidden="true" className="text-smoke" />
             Latest messages
             {unreadCount > 0 ? (
-              <span className="rounded-full bg-blood px-2 py-0.5 text-xs font-semibold text-white">
+              <span className="rounded-full bg-blood px-2 py-0.5 text-xs font-semibold text-snow">
                 {unreadCount} unread
               </span>
             ) : null}

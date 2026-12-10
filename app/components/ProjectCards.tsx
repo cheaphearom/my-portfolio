@@ -35,7 +35,7 @@ function Cover({ project }: { project: ProjectView }) {
 
   // No screenshot yet: a designed cover built from the project's own data.
   return (
-    <div className="grid-lines absolute inset-0 flex flex-col justify-between bg-gradient-to-br from-ash via-coal to-[#2a0605] p-5">
+    <div className="grid-lines absolute inset-0 flex flex-col justify-between bg-gradient-to-br from-ash via-coal to-blood/20 p-5">
       <div className="flex items-center justify-between text-[0.6rem] uppercase tracking-[0.2em] text-smoke">
         <span>{project.tech.split(",")[0]?.trim()}</span>
         <span className="size-1.5 rounded-full bg-blood" />

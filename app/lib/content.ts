@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { asc, eq } from "drizzle-orm";
 import {
   defaultEducation,
@@ -100,7 +101,8 @@ function period(start: string, end: string, fallbackEnd = "Present") {
   return `${start || "?"} – ${end || fallbackEnd}`;
 }
 
-export async function getProfile(): Promise<ProfileView> {
+// cache(): the root layout and a page both read the profile in one render.
+export const getProfile = cache(async (): Promise<ProfileView> => {
   if (!hasDatabase()) return defaultProfile;
 
   const [row] = await getDb()
@@ -114,8 +116,8 @@ export async function getProfile(): Promise<ProfileView> {
   const { id, updatedAt, ...rest } = row;
   void id;
   void updatedAt;
-  return rest;
-}
+  return { ...rest, themeMode: rest.themeMode === "light" ? "light" : "dark" };
+});
 
 export async function getProjects(): Promise<ProjectView[]> {
   if (!hasDatabase()) {

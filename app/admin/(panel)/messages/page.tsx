@@ -43,7 +43,7 @@ export default async function MessagesPage({
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {message.read ? null : (
-                  <span className="rounded-full bg-blood px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-white">
+                  <span className="rounded-full bg-blood px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-snow">
                     New
                   </span>
                 )}

@@ -2,6 +2,8 @@
 // fallback when DATABASE_URL is not set, so the site still renders locally.
 // Once the database is seeded, edit content from /admin instead of this file.
 
+export type ThemeMode = "dark" | "light";
+
 export const defaultProfile = {
   name: "Phearom",
   headline: "Backend developer",
@@ -14,6 +16,8 @@ export const defaultProfile = {
   facebook: "",
   instagram: "",
   cvUrl: "",
+  themeMode: "dark" as ThemeMode,
+  allowThemeSwitch: true,
 };
 
 export const defaultProjects = [

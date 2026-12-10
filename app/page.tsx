@@ -132,7 +132,7 @@ export default async function Home() {
                   href={profile.cvUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-8 inline-block self-start bg-blood px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-[#ff2a24]"
+                  className="mt-8 inline-block self-start bg-blood px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-snow hover:bg-[#ff2a24]"
                 >
                   Download CV
                 </a>
@@ -264,17 +264,17 @@ export default async function Home() {
 
             <figure className="panel-red flex flex-col justify-between px-8 py-14 lg:col-span-3">
               <div>
-                <span aria-hidden="true" className="font-display text-6xl leading-none text-white/90">“</span>
-                <blockquote className="mt-4 text-xl leading-snug text-white">
+                <span aria-hidden="true" className="font-display text-6xl leading-none text-snow/90">“</span>
+                <blockquote className="mt-4 text-xl leading-snug text-snow">
                   Good code is not just how it runs, but how it lasts.
                 </blockquote>
-                <figcaption className="mt-6 font-script text-4xl text-white/90">{firstName}</figcaption>
+                <figcaption className="mt-6 font-script text-4xl text-snow/90">{firstName}</figcaption>
               </div>
-              <p className="mt-14 text-xs font-semibold uppercase leading-5 tracking-[0.16em] text-white/85">
+              <p className="mt-14 text-xs font-semibold uppercase leading-5 tracking-[0.16em] text-snow/85">
                 Let’s build something
                 <br />
                 great together.
-                <Sparkle size={14} className="mt-4 block fill-white text-white" aria-hidden="true" />
+                <Sparkle size={14} className="mt-4 block fill-snow text-snow" aria-hidden="true" />
               </p>
             </figure>
           </div>
