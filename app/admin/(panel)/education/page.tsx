@@ -5,6 +5,7 @@ import type { EducationRow } from "../../../lib/db/schema";
 import {
   AddNew,
   Banner,
+  EmptyState,
   EditableItem,
   Field,
   NoDatabase,
@@ -80,7 +81,7 @@ export default async function EducationPage({
         ))}
 
         {rows.length === 0 ? (
-          <p className="text-slate">No education yet. Add your first entry above.</p>
+          <EmptyState>No education yet. Add your first entry above.</EmptyState>
         ) : null}
       </div>
     </>

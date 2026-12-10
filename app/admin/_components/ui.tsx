@@ -1,7 +1,16 @@
 import type { ReactNode } from "react";
+import { ChevronDown, Plus, Trash2 } from "lucide-react";
 
 const inputClass =
-  "mt-1 w-full rounded-xl border border-ink/25 bg-white/90 px-3 py-2 text-[#1a1916] placeholder:text-[#6b655b]";
+  "mt-1.5 w-full rounded-lg border border-white/10 bg-night px-3 py-2 text-sm normal-case tracking-normal text-bone placeholder:text-smoke/50 transition-colors hover:border-white/20 focus:border-blood focus:outline-none focus:ring-2 focus:ring-blood/25";
+
+const labelClass = "block text-xs font-medium uppercase tracking-[0.12em] text-smoke";
+
+function Hint({ children }: { children?: ReactNode }) {
+  return children ? (
+    <span className="mt-1.5 block text-xs normal-case tracking-normal text-smoke/70">{children}</span>
+  ) : null;
+}
 
 export function Field({
   label,
@@ -21,7 +30,7 @@ export function Field({
   hint?: string;
 }) {
   return (
-    <label className="block text-sm font-medium">
+    <label className={labelClass}>
       {label}
       <input
         name={name}
@@ -31,7 +40,7 @@ export function Field({
         placeholder={placeholder}
         className={inputClass}
       />
-      {hint ? <span className="mt-1 block font-normal text-slate">{hint}</span> : null}
+      <Hint>{hint}</Hint>
     </label>
   );
 }
@@ -52,16 +61,16 @@ export function TextArea({
   required?: boolean;
 }) {
   return (
-    <label className="block text-sm font-medium">
+    <label className={labelClass}>
       {label}
       <textarea
         name={name}
         defaultValue={defaultValue}
         rows={rows}
         required={required}
-        className={inputClass}
+        className={`${inputClass} leading-6`}
       />
-      {hint ? <span className="mt-1 block font-normal text-slate">{hint}</span> : null}
+      <Hint>{hint}</Hint>
     </label>
   );
 }
@@ -78,7 +87,7 @@ export function Select({
   options: string[];
 }) {
   return (
-    <label className="block text-sm font-medium">
+    <label className={labelClass}>
       {label}
       <select name={name} defaultValue={defaultValue} className={inputClass}>
         {options.map((option) => (
@@ -101,12 +110,12 @@ export function Checkbox({
   defaultChecked?: boolean;
 }) {
   return (
-    <label className="flex items-center gap-2 text-sm font-medium">
+    <label className="flex items-center gap-2.5 text-sm text-bone">
       <input
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
-        className="size-4"
+        className="size-4 rounded accent-blood"
       />
       {label}
     </label>
@@ -121,17 +130,24 @@ export function SubmitButton({
   tone?: "primary" | "danger" | "quiet";
 }) {
   const tones = {
-    primary: "bg-ink text-cream",
-    danger: "bg-red-700 text-white",
-    quiet: "border border-ink/40 text-ink",
+    primary: "bg-blood text-white hover:bg-[#ff2a24]",
+    danger: "bg-red-600/15 text-red-300 ring-1 ring-inset ring-red-500/40 hover:bg-red-600/25",
+    quiet: "text-bone ring-1 ring-inset ring-white/15 hover:bg-white/5",
   };
   return (
     <button
       type="submit"
-      className={`rounded-full px-4 py-2 text-sm font-semibold ${tones[tone]}`}
+      className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${tones[tone]}`}
     >
       {children}
     </button>
+  );
+}
+
+/** A plain dark panel. */
+export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={`rounded-xl border border-white/10 bg-coal ${className}`}>{children}</div>
   );
 }
 
@@ -145,15 +161,21 @@ export function Banner({
   const errorText = Array.isArray(error) ? error[0] : error;
   if (errorText) {
     return (
-      <p role="alert" className="mb-6 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+      <p
+        role="alert"
+        className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+      >
         {errorText}
       </p>
     );
   }
   if (saved) {
     return (
-      <p role="status" className="mb-6 rounded-2xl border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800">
-        Saved. The public site updates within a few seconds.
+      <p
+        role="status"
+        className="mb-6 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
+      >
+        Saved. The public site updates within a minute.
       </p>
     );
   }
@@ -168,28 +190,36 @@ export function PageTitle({
   description?: string;
 }) {
   return (
-    <div className="glass mb-8 rounded-3xl px-6 py-5">
-      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-      {description ? <p className="mt-2 max-w-[60ch] text-slate">{description}</p> : null}
-    </div>
+    <header className="mb-8 border-b border-white/10 pb-6">
+      <h1 className="text-2xl font-semibold tracking-tight text-white">{title}</h1>
+      {description ? <p className="mt-2 max-w-[62ch] text-sm leading-6 text-smoke">{description}</p> : null}
+    </header>
+  );
+}
+
+export function EmptyState({ children }: { children: ReactNode }) {
+  return (
+    <p className="rounded-xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-smoke">
+      {children}
+    </p>
   );
 }
 
 export function NoDatabase() {
   return (
-    <div className="glass rounded-3xl p-6">
-      <h1 className="text-2xl font-bold">Database not connected</h1>
-      <p className="mt-3 max-w-[60ch] text-slate">
-        Set <code className="font-mono">DATABASE_URL</code> in{" "}
-        <code className="font-mono">.env.local</code>, then run{" "}
-        <code className="font-mono">npm run db:push</code> and{" "}
-        <code className="font-mono">npm run db:seed</code>. See the README.
+    <Card className="p-6">
+      <h1 className="text-xl font-semibold text-white">Database not connected</h1>
+      <p className="mt-3 max-w-[60ch] text-sm leading-6 text-smoke">
+        Set <code className="font-mono text-bone">DATABASE_URL</code> in{" "}
+        <code className="font-mono text-bone">.env.local</code>, then run{" "}
+        <code className="font-mono text-bone">npm run db:push</code> and{" "}
+        <code className="font-mono text-bone">npm run db:seed</code>. See the README.
       </p>
-    </div>
+    </Card>
   );
 }
 
-/** A prominent "+ Add new" button that opens the create form. Place it above the list. */
+/** A "+ Add new" panel that opens the create form. Place it above the list. */
 export function AddNew({
   label,
   children,
@@ -201,19 +231,24 @@ export function AddNew({
 }) {
   return (
     <details
-      className="glass mb-8 overflow-hidden rounded-3xl"
+      className="group mb-8 rounded-xl border border-white/10 bg-coal open:border-blood/40"
       open={defaultOpen}
     >
-      <summary className="flex cursor-pointer list-none items-center gap-3 bg-ink px-4 py-3 font-semibold text-cream [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
         <span
           aria-hidden="true"
-          className="flex size-6 items-center justify-center rounded bg-cream text-lg leading-none text-ink"
+          className="flex size-7 items-center justify-center rounded-md bg-blood text-white"
         >
-          +
+          <Plus size={16} strokeWidth={2.5} />
         </span>
         Add new {label}
+        <ChevronDown
+          size={16}
+          aria-hidden="true"
+          className="ml-auto text-smoke transition-transform group-open:rotate-180"
+        />
       </summary>
-      <div className="space-y-4 p-4">{children}</div>
+      <div className="space-y-5 border-t border-white/10 p-5">{children}</div>
     </details>
   );
 }
@@ -231,18 +266,26 @@ export function EditableItem({
   id: number;
 }) {
   return (
-    <details className="glass rounded-2xl">
-      <summary className="cursor-pointer select-none px-4 py-3 font-medium">
-        {summary}
+    <details className="group rounded-xl border border-white/10 bg-coal transition-colors open:border-white/20">
+      <summary className="flex cursor-pointer select-none list-none items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium text-bone transition-colors hover:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1 truncate">{summary}</span>
+        <ChevronDown
+          size={16}
+          aria-hidden="true"
+          className="shrink-0 text-smoke transition-transform group-open:rotate-180"
+        />
       </summary>
-      <div className="space-y-4 border-t border-ink/15 p-4">
+      <div className="space-y-5 border-t border-white/10 p-5">
         {children}
 
-        <details className="text-sm">
-          <summary className="cursor-pointer text-red-700">Delete…</summary>
-          <form action={deleteAction} className="mt-3 flex items-center gap-3">
+        <details className="border-t border-white/10 pt-4 text-sm">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-red-300 hover:text-red-200 [&::-webkit-details-marker]:hidden">
+            <Trash2 size={14} aria-hidden="true" />
+            Delete…
+          </summary>
+          <form action={deleteAction} className="mt-3 flex flex-wrap items-center gap-3">
             <input type="hidden" name="id" value={id} />
-            <span className="text-slate">This cannot be undone.</span>
+            <span className="text-smoke">This cannot be undone.</span>
             <SubmitButton tone="danger">Yes, delete</SubmitButton>
           </form>
         </details>
