@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import SiteNav from "../../components/SiteNav";
 import SiteFooter from "../../components/SiteFooter";
@@ -42,88 +43,56 @@ export default async function ProjectPage({
     { label: "Tech", value: project.tech },
   ].filter((item) => item.value);
 
-  const hasBody =
-    details.length > 0 ||
-    project.description.length > 0 ||
-    project.results.length > 0;
-
   return (
     <>
       <SiteNav />
 
       <main className="flex-1">
-        <article className="mx-auto max-w-4xl px-4 pb-16 pt-10">
+        <article className="mx-auto max-w-5xl px-4 pb-20 pt-10 sm:px-6">
           <Link
             href="/work"
-            className="glass inline-block rounded-full px-5 py-2 font-semibold"
+            className="inline-flex items-center gap-3 text-[0.7rem] uppercase tracking-[0.16em] text-smoke hover:text-bone"
           >
-            ← All projects
+            <ArrowLeft size={18} strokeWidth={1.25} aria-hidden="true" />
+            All projects
           </Link>
 
-          <h1 className="glass inline-block rounded-2xl px-5 py-2 mt-8 text-balance text-4xl font-bold tracking-[-0.03em] md:text-6xl">
+          <h1 className="mt-10 text-balance font-display text-[clamp(3rem,8vw,6rem)] uppercase leading-[0.92] text-white">
             {project.title}
           </h1>
 
           {project.summary ? (
-            <p className="glass mt-6 max-w-[60ch] rounded-3xl p-6 text-xl leading-9 text-slate">
+            <p className="mt-6 max-w-[56ch] text-xl leading-8 text-bone/85">
               {project.summary}
             </p>
           ) : null}
 
-          {hasBody ? (
-            <div className="glass mt-6 space-y-8 rounded-3xl p-6 md:p-8">
-              {details.length > 0 ? (
-                <dl>
-                  {details.map((item) => (
-                    <div
-                      key={item.label}
-                      className="grid gap-1 border-t border-ink/10 py-4 first:border-t-0 first:pt-0 sm:grid-cols-[9rem_1fr] sm:gap-6"
-                    >
-                      <dt className="font-semibold">{item.label}</dt>
-                      <dd className="font-mono text-sm leading-7 text-slate">
-                        {item.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : null}
-
-              {project.description.length > 0 ? (
-                <div className="space-y-5 text-lg leading-8 text-slate">
-                  {project.description.map((paragraph) => (
-                    <p key={paragraph} className="max-w-[60ch]">
-                      {paragraph}
-                    </p>
-                  ))}
+          {details.length > 0 ? (
+            <dl className="mt-10 grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2">
+              {details.map((item) => (
+                <div key={item.label} className="bg-night p-5">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-blood">
+                    {item.label}
+                  </dt>
+                  <dd className="mt-2 text-sm text-bone/85">{item.value}</dd>
                 </div>
-              ) : null}
-
-              {project.results.length > 0 ? (
-                <section>
-                  <h2 className="text-2xl font-semibold tracking-tight">Results</h2>
-                  <ul className="mt-4 list-disc space-y-2 pl-5 text-lg text-slate">
-                    {project.results.map((result) => (
-                      <li key={result}>{result}</li>
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
-            </div>
+              ))}
+            </dl>
           ) : null}
 
           {project.images.length > 0 ? (
-            <section className="mt-6 space-y-6" aria-label="Screenshots">
+            <section className="mt-10 space-y-6" aria-label="Screenshots">
               {project.images.map((src) =>
                 src.startsWith("/") ? (
                   <div
                     key={src}
-                    className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-white/70 bg-sand shadow-xl shadow-indigo/25"
+                    className="relative aspect-[16/9] overflow-hidden border border-white/10 bg-coal"
                   >
                     <Image
                       src={src}
                       alt={`${project.title} screenshot`}
                       fill
-                      sizes="(min-width: 896px) 896px, 100vw"
+                      sizes="(min-width: 1024px) 976px, 100vw"
                       className="object-contain"
                     />
                   </div>
@@ -135,33 +104,57 @@ export default async function ProjectPage({
                     src={src}
                     alt={`${project.title} screenshot`}
                     loading="lazy"
-                    className="w-full rounded-3xl border border-white/70 bg-sand shadow-xl shadow-indigo/25"
+                    className="w-full border border-white/10 bg-coal"
                   />
                 ),
               )}
             </section>
           ) : null}
 
+          {project.description.length > 0 ? (
+            <div className="mt-12 space-y-5 text-lg leading-8 text-bone/85">
+              {project.description.map((paragraph) => (
+                <p key={paragraph} className="max-w-[62ch]">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          ) : null}
+
+          {project.results.length > 0 ? (
+            <section className="mt-12">
+              <h2 className="text-xl font-semibold uppercase tracking-[0.06em]">Results</h2>
+              <ul className="mt-5 space-y-3 text-bone/85">
+                {project.results.map((result) => (
+                  <li key={result} className="flex gap-3">
+                    <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 bg-blood" />
+                    {result}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
           {project.repoUrl || project.liveUrl ? (
-            <div className="mt-8 flex flex-wrap gap-3">
-              {project.repoUrl ? (
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full bg-ink px-6 py-3 font-semibold text-cream shadow-lg shadow-ink/25"
-                >
-                  View code
-                </a>
-              ) : null}
+            <div className="mt-12 flex flex-wrap gap-3">
               {project.liveUrl ? (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="glass rounded-full px-6 py-3 font-semibold"
+                  className="bg-blood px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-[#ff2a24]"
                 >
                   Live site
+                </a>
+              ) : null}
+              {project.repoUrl ? (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border border-white/25 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] hover:border-blood hover:text-blood"
+                >
+                  View code
                 </a>
               ) : null}
             </div>

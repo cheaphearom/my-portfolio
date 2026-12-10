@@ -15,8 +15,8 @@ export default async function ContactPage() {
     <>
       <SiteNav />
 
-      <main className="flex flex-1 flex-col">
-        <ContactSection profile={profile} fill asPageTitle withForm />
+      <main className="flex flex-1 flex-col [&>section]:flex-1">
+        <ContactSection profile={profile} asPageTitle withForm />
       </main>
 
       <SiteFooter />

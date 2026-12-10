@@ -4,14 +4,14 @@ import { useActionState } from "react";
 import { sendMessage } from "../actions/contact";
 
 const inputClass =
-  "mt-1 w-full rounded-xl border border-cream/35 bg-white/10 px-3 py-2.5 text-cream placeholder:text-cream/50";
+  "mt-2 w-full border-0 border-b border-white/20 bg-transparent px-0 py-2.5 text-bone placeholder:text-smoke/60 focus:border-blood focus:outline-none focus:ring-0";
 
 export default function ContactForm() {
   const [state, action, pending] = useActionState(sendMessage, undefined);
 
   if (state?.ok) {
     return (
-      <p role="status" className="rounded-2xl border border-cream/40 p-5 text-lg">
+      <p role="status" className="border border-blood/60 p-5 text-lg">
         Thanks, your message was sent. I’ll get back to you soon.
       </p>
     );
@@ -21,22 +21,22 @@ export default function ContactForm() {
 
   return (
     <form action={action} className="space-y-5" noValidate>
-      <label className="block text-sm font-medium">
+      <label className="block text-xs font-medium uppercase tracking-[0.14em] text-smoke">
         Name
         <input name="name" autoComplete="name" required className={inputClass} />
-        {errors?.name ? <span className="mt-1 block text-sm text-red-300">{errors.name}</span> : null}
+        {errors?.name ? <span className="mt-1 block text-sm normal-case tracking-normal text-red-400">{errors.name}</span> : null}
       </label>
 
-      <label className="block text-sm font-medium">
+      <label className="block text-xs font-medium uppercase tracking-[0.14em] text-smoke">
         Email
         <input name="email" type="email" autoComplete="email" required className={inputClass} />
-        {errors?.email ? <span className="mt-1 block text-sm text-red-300">{errors.email}</span> : null}
+        {errors?.email ? <span className="mt-1 block text-sm normal-case tracking-normal text-red-400">{errors.email}</span> : null}
       </label>
 
-      <label className="block text-sm font-medium">
+      <label className="block text-xs font-medium uppercase tracking-[0.14em] text-smoke">
         Message
         <textarea name="message" rows={5} required className={inputClass} />
-        {errors?.message ? <span className="mt-1 block text-sm text-red-300">{errors.message}</span> : null}
+        {errors?.message ? <span className="mt-1 block text-sm normal-case tracking-normal text-red-400">{errors.message}</span> : null}
       </label>
 
       {/* Honeypot: hidden from people, tempting to bots. */}
@@ -48,7 +48,7 @@ export default function ContactForm() {
       </div>
 
       {state?.error ? (
-        <p role="alert" className="text-sm text-red-300">
+        <p role="alert" className="text-sm normal-case tracking-normal text-red-400">
           {state.error}
         </p>
       ) : null}
@@ -56,7 +56,7 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-full bg-cream px-6 py-3 font-semibold text-ink disabled:opacity-60"
+        className="bg-blood px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#ff2a24] disabled:opacity-60"
       >
         {pending ? "Sending…" : "Send message"}
       </button>
