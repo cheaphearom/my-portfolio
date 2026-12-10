@@ -130,8 +130,8 @@ export function SubmitButton({
   tone?: "primary" | "danger" | "quiet";
 }) {
   const tones = {
-    primary: "bg-blood text-white hover:bg-[#ff2a24]",
-    danger: "bg-red-600/15 text-red-300 ring-1 ring-inset ring-red-500/40 hover:bg-red-600/25",
+    primary: "bg-blood text-snow hover:bg-[#ff2a24]",
+    danger: "bg-red-600/15 text-red-300 ring-1 ring-inset ring-red-500/40 hover:bg-red-600/25 light:text-red-700",
     quiet: "text-bone ring-1 ring-inset ring-white/15 hover:bg-white/5",
   };
   return (
@@ -163,7 +163,7 @@ export function Banner({
     return (
       <p
         role="alert"
-        className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+        className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200 light:text-red-700"
       >
         {errorText}
       </p>
@@ -173,7 +173,7 @@ export function Banner({
     return (
       <p
         role="status"
-        className="mb-6 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
+        className="mb-6 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200 light:text-emerald-800"
       >
         Saved. The public site updates within a minute.
       </p>
@@ -237,7 +237,7 @@ export function AddNew({
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
         <span
           aria-hidden="true"
-          className="flex size-7 items-center justify-center rounded-md bg-blood text-white"
+          className="flex size-7 items-center justify-center rounded-md bg-blood text-snow"
         >
           <Plus size={16} strokeWidth={2.5} />
         </span>
@@ -267,8 +267,8 @@ export function EditableItem({
 }) {
   return (
     <details className="group rounded-xl border border-white/10 bg-coal transition-colors open:border-white/20">
-      <summary className="flex cursor-pointer select-none list-none items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium text-bone transition-colors hover:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0 flex-1 truncate">{summary}</span>
+      <summary className="flex cursor-pointer select-none list-none items-center gap-3 rounded-xl px-4 py-3 text-sm text-bone transition-colors hover:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1">{summary}</span>
         <ChevronDown
           size={16}
           aria-hidden="true"
@@ -279,7 +279,7 @@ export function EditableItem({
         {children}
 
         <details className="border-t border-white/10 pt-4 text-sm">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-red-300 hover:text-red-200 [&::-webkit-details-marker]:hidden">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-red-300 hover:text-red-200 light:text-red-700 [&::-webkit-details-marker]:hidden">
             <Trash2 size={14} aria-hidden="true" />
             Delete…
           </summary>
@@ -291,5 +291,108 @@ export function EditableItem({
         </details>
       </div>
     </details>
+  );
+}
+
+/** The collapsed view of one list row: icon, title, a muted line and badges. */
+export function ItemSummary({
+  icon,
+  title,
+  subtitle,
+  meta,
+  badges,
+}: {
+  icon?: ReactNode;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  meta?: ReactNode;
+  badges?: ReactNode;
+}) {
+  return (
+    <span className="flex min-w-0 items-center gap-3.5">
+      {icon ? (
+        <span
+          aria-hidden="true"
+          className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-night text-blood"
+        >
+          {icon}
+        </span>
+      ) : null}
+      <span className="min-w-0 flex-1">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate font-medium text-white">{title}</span>
+          {badges}
+        </span>
+        {typeof subtitle === "string" ? (
+          subtitle ? <span className="mt-0.5 block truncate text-xs text-smoke">{subtitle}</span> : null
+        ) : (
+          subtitle
+        )}
+      </span>
+      {meta ? (
+        <span className="hidden shrink-0 font-mono text-xs text-smoke sm:block">{meta}</span>
+      ) : null}
+    </span>
+  );
+}
+
+export function Badge({
+  children,
+  tone = "neutral",
+}: {
+  children: ReactNode;
+  tone?: "neutral" | "success" | "accent";
+}) {
+  const tones = {
+    neutral: "bg-white/10 text-smoke",
+    success: "bg-emerald-500/15 text-emerald-300 light:text-emerald-700",
+    accent: "bg-blood text-snow",
+  };
+  return (
+    <span
+      className={`shrink-0 rounded-full px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-wider ${tones[tone]}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** "4 projects" above a list. */
+export function ListHeader({ count, singular, plural }: { count: number; singular: string; plural: string }) {
+  return (
+    <p className="mb-3 text-xs font-medium uppercase tracking-[0.12em] text-smoke">
+      {count} {count === 1 ? singular : plural}
+    </p>
+  );
+}
+
+/** A titled group of fields inside a form. */
+export function FormSection({
+  title,
+  children,
+  columns = 2,
+}: {
+  title: string;
+  children: ReactNode;
+  columns?: 1 | 2 | 3;
+}) {
+  const grid = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" }[columns];
+  return (
+    <fieldset className="space-y-4">
+      <legend className="mb-4 flex w-full items-center gap-3 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-blood">
+        {title}
+        <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
+      </legend>
+      <div className={`grid gap-4 ${grid}`}>{children}</div>
+    </fieldset>
+  );
+}
+
+/** The bottom bar of a form, with the save button on the right. */
+export function FormActions({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-3 border-t border-white/10 pt-5">
+      {children}
+    </div>
   );
 }

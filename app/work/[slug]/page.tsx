@@ -142,7 +142,7 @@ export default async function ProjectPage({
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-blood px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-[#ff2a24]"
+                  className="bg-blood px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-snow hover:bg-[#ff2a24]"
                 >
                   Live site
                 </a>

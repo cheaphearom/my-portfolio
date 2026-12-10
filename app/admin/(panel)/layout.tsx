@@ -1,6 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, LogOut } from "lucide-react";
+import LogoMark from "../../components/LogoMark";
+import ThemeToggle from "../../components/ThemeToggle";
 import AdminNav from "../_components/AdminNav";
 import { logout } from "../actions";
 
@@ -10,7 +11,7 @@ import { logout } from "../actions";
 function Brand() {
   return (
     <Link href="/admin" className="flex items-center gap-3">
-      <Image src="/images/logo-mark.svg" alt="" width={15} height={32} unoptimized className="h-7 w-auto" />
+      <LogoMark className="h-7" />
       <span className="text-[0.7rem] font-semibold uppercase leading-tight tracking-[0.18em]">
         <span className="block text-blood">Phearom.dev</span>
         <span className="block text-smoke">Admin</span>
@@ -32,6 +33,7 @@ export default function PanelLayout({
             <Brand />
             {/* On small screens the site and sign-out links sit next to the logo. */}
             <div className="flex items-center gap-1 md:hidden">
+              <ThemeToggle />
               <Link
                 href="/"
                 target="_blank"
@@ -55,6 +57,10 @@ export default function PanelLayout({
           <AdminNav />
 
           <div className="mt-auto hidden space-y-1 border-t border-white/10 pt-4 md:block">
+            <div className="flex items-center justify-between px-3 py-1 text-sm text-smoke">
+              Theme
+              <ThemeToggle className="-mr-2" />
+            </div>
             <Link
               href="/"
               target="_blank"

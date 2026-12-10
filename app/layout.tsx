@@ -51,6 +51,9 @@ export const metadata: Metadata = {
   },
 };
 
+// Runs before the page paints so a saved light theme does not flash dark first.
+const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -60,7 +63,11 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${inter.variable} ${anton.variable} ${greatVibes.variable} ${jetbrains.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body suppressHydrationWarning className="flex min-h-full flex-col">
         {children}
       </body>

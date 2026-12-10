@@ -104,7 +104,7 @@ export default function ContactSection({
               href="/contact"
               className="group mt-10 inline-flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.16em] text-blood"
             >
-              <span className="flex size-11 items-center justify-center rounded-full border border-blood transition-colors group-hover:bg-blood group-hover:text-white">
+              <span className="flex size-11 items-center justify-center rounded-full border border-blood transition-colors group-hover:bg-blood group-hover:text-snow">
                 <ArrowRight size={18} aria-hidden="true" />
               </span>
               Send me a message
@@ -116,7 +116,7 @@ export default function ContactSection({
           {rows.map(({ label, href, Icon }) => {
             const content = (
               <>
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-blood/70 text-blood transition-colors group-hover:bg-blood group-hover:text-white">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-blood/70 text-blood transition-colors group-hover:bg-blood group-hover:text-snow">
                   <Icon size={15} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 break-words">{label}</span>

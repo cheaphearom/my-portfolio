@@ -1,13 +1,18 @@
 import { asc } from "drizzle-orm";
+import { GraduationCap } from "lucide-react";
 import { requireAdmin } from "../../../lib/auth/session";
 import { getDb, hasDatabase, schema } from "../../../lib/db";
 import type { EducationRow } from "../../../lib/db/schema";
 import {
   AddNew,
   Banner,
-  EmptyState,
   EditableItem,
+  EmptyState,
   Field,
+  FormActions,
+  FormSection,
+  ItemSummary,
+  ListHeader,
   NoDatabase,
   PageTitle,
   SubmitButton,
@@ -22,14 +27,20 @@ import {
 function EducationFields({ entry }: { entry?: EducationRow }) {
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FormSection title="School">
         <Field label="School" name="school" defaultValue={entry?.school} required />
         <Field label="Degree / certificate" name="degree" defaultValue={entry?.degree} />
-        <Field label="Start year" name="startYear" defaultValue={entry?.startYear} />
-        <Field label="End year" name="endYear" defaultValue={entry?.endYear} />
+      </FormSection>
+
+      <FormSection title="Years" columns={3}>
+        <Field label="Start year" name="startYear" defaultValue={entry?.startYear} placeholder="2021" />
+        <Field label="End year" name="endYear" defaultValue={entry?.endYear} placeholder="2023" />
         <Field label="Sort order" name="sortOrder" type="number" defaultValue={entry?.sortOrder ?? 0} />
-      </div>
-      <TextArea label="Notes" name="notes" rows={3} defaultValue={entry?.notes} />
+      </FormSection>
+
+      <FormSection title="Notes" columns={1}>
+        <TextArea label="What you studied or achieved" name="notes" rows={3} defaultValue={entry?.notes} />
+      </FormSection>
     </>
   );
 }
@@ -58,31 +69,41 @@ export default async function EducationPage({
       <Banner saved={saved} error={error} />
 
       <AddNew label="education" defaultOpen={rows.length === 0}>
-        <form action={createEducation} className="space-y-4">
+        <form action={createEducation} className="space-y-8">
           <EducationFields />
-          <SubmitButton>Add entry</SubmitButton>
+          <FormActions>
+            <SubmitButton>Add entry</SubmitButton>
+          </FormActions>
         </form>
       </AddNew>
 
-      <div className="space-y-3">
+      <ListHeader count={rows.length} singular="entry" plural="entries" />
+      <div className="space-y-2">
         {rows.map((entry) => (
           <EditableItem
             key={entry.id}
             id={entry.id}
             deleteAction={deleteEducation}
-            summary={entry.degree ? `${entry.degree} · ${entry.school}` : entry.school}
+            summary={
+              <ItemSummary
+                icon={<GraduationCap size={18} strokeWidth={1.75} />}
+                title={entry.degree || entry.school}
+                subtitle={entry.degree ? entry.school : entry.notes}
+                meta={[entry.startYear, entry.endYear].filter(Boolean).join(" – ")}
+              />
+            }
           >
-            <form action={updateEducation} className="space-y-4">
+            <form action={updateEducation} className="space-y-8">
               <input type="hidden" name="id" value={entry.id} />
               <EducationFields entry={entry} />
-              <SubmitButton>Save changes</SubmitButton>
+              <FormActions>
+                <SubmitButton>Save changes</SubmitButton>
+              </FormActions>
             </form>
           </EditableItem>
         ))}
 
-        {rows.length === 0 ? (
-          <EmptyState>No education yet. Add your first entry above.</EmptyState>
-        ) : null}
+        {rows.length === 0 ? <EmptyState>No education yet. Add your first entry above.</EmptyState> : null}
       </div>
     </>
   );

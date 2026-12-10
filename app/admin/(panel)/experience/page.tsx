@@ -1,13 +1,19 @@
 import { asc } from "drizzle-orm";
+import { Briefcase } from "lucide-react";
 import { requireAdmin } from "../../../lib/auth/session";
 import { getDb, hasDatabase, schema } from "../../../lib/db";
 import type { ExperienceRow } from "../../../lib/db/schema";
 import {
   AddNew,
+  Badge,
   Banner,
-  EmptyState,
   EditableItem,
+  EmptyState,
   Field,
+  FormActions,
+  FormSection,
+  ItemSummary,
+  ListHeader,
   NoDatabase,
   PageTitle,
   SubmitButton,
@@ -22,21 +28,33 @@ import {
 function ExperienceFields({ entry }: { entry?: ExperienceRow }) {
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Company" name="company" defaultValue={entry?.company} required />
+      <FormSection title="Job">
         <Field label="Role" name="role" defaultValue={entry?.role} required />
-        <Field label="Location" name="location" defaultValue={entry?.location} />
-        <Field label="Sort order" name="sortOrder" type="number" defaultValue={entry?.sortOrder ?? 0} hint="Lower numbers appear first. Use 1 for your latest job." />
+        <Field label="Company" name="company" defaultValue={entry?.company} required />
+        <Field label="Location" name="location" defaultValue={entry?.location} placeholder="Phnom Penh" />
+        <Field
+          label="Sort order"
+          name="sortOrder"
+          type="number"
+          defaultValue={entry?.sortOrder ?? 0}
+          hint="Lower numbers appear first. Use 1 for your latest job."
+        />
+      </FormSection>
+
+      <FormSection title="Dates">
         <Field label="Start" name="startDate" defaultValue={entry?.startDate} placeholder="Mar 2023" />
         <Field label="End" name="endDate" defaultValue={entry?.endDate} placeholder="Leave blank for Present" />
-      </div>
-      <TextArea
-        label="Achievements"
-        name="bullets"
-        rows={5}
-        defaultValue={entry?.bullets}
-        hint="One per line. Focus on results, for example: Built payment checkout with ABA PayWay serving X transactions/month."
-      />
+      </FormSection>
+
+      <FormSection title="Achievements" columns={1}>
+        <TextArea
+          label="One per line"
+          name="bullets"
+          rows={5}
+          defaultValue={entry?.bullets}
+          hint="Focus on results, for example: Built payment checkout with ABA PayWay serving X transactions a month."
+        />
+      </FormSection>
     </>
   );
 }
@@ -65,31 +83,42 @@ export default async function ExperiencePage({
       <Banner saved={saved} error={error} />
 
       <AddNew label="experience" defaultOpen={rows.length === 0}>
-        <form action={createExperience} className="space-y-4">
+        <form action={createExperience} className="space-y-8">
           <ExperienceFields />
-          <SubmitButton>Add entry</SubmitButton>
+          <FormActions>
+            <SubmitButton>Add entry</SubmitButton>
+          </FormActions>
         </form>
       </AddNew>
 
-      <div className="space-y-3">
+      <ListHeader count={rows.length} singular="job" plural="jobs" />
+      <div className="space-y-2">
         {rows.map((entry) => (
           <EditableItem
             key={entry.id}
             id={entry.id}
             deleteAction={deleteExperience}
-            summary={`${entry.role} · ${entry.company}`}
+            summary={
+              <ItemSummary
+                icon={<Briefcase size={18} strokeWidth={1.75} />}
+                title={entry.role}
+                subtitle={[entry.company, entry.location].filter(Boolean).join(" · ")}
+                meta={`${entry.startDate || "?"} – ${entry.endDate || "Present"}`}
+                badges={entry.endDate ? null : <Badge tone="success">Current</Badge>}
+              />
+            }
           >
-            <form action={updateExperience} className="space-y-4">
+            <form action={updateExperience} className="space-y-8">
               <input type="hidden" name="id" value={entry.id} />
               <ExperienceFields entry={entry} />
-              <SubmitButton>Save changes</SubmitButton>
+              <FormActions>
+                <SubmitButton>Save changes</SubmitButton>
+              </FormActions>
             </form>
           </EditableItem>
         ))}
 
-        {rows.length === 0 ? (
-          <EmptyState>No experience yet. Add your first job above.</EmptyState>
-        ) : null}
+        {rows.length === 0 ? <EmptyState>No experience yet. Add your first job above.</EmptyState> : null}
       </div>
     </>
   );

@@ -30,7 +30,7 @@ export default function LoginForm() {
       {state?.error ? (
         <p
           role="alert"
-          className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200"
+          className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200 light:text-red-700"
         >
           {state.error}
         </p>
@@ -39,7 +39,7 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-blood px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#ff2a24] disabled:opacity-60"
+        className="w-full rounded-lg bg-blood px-4 py-2.5 text-sm font-semibold text-snow transition-colors hover:bg-[#ff2a24] disabled:opacity-60"
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>
