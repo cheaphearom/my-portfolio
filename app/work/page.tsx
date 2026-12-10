@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import SiteNav from "../components/SiteNav";
 import SiteFooter from "../components/SiteFooter";
-import ProjectLedger from "../components/ProjectLedger";
+import SectionHeading from "../components/SectionHeading";
+import ProjectCards from "../components/ProjectCards";
 import { getProjects } from "../lib/content";
 
 export const metadata: Metadata = { title: "Work" };
@@ -16,12 +17,17 @@ export default async function WorkPage() {
       <SiteNav />
 
       <main className="flex-1">
-        <div className="mx-auto max-w-6xl px-4 pb-16 pt-12 md:pt-16">
-          <h1 className="glass inline-block rounded-2xl px-5 py-2 mb-12 text-5xl font-bold tracking-[-0.03em] md:text-7xl">
-            My work
-          </h1>
+        <div className="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 md:pt-20">
+          <p className="font-script text-4xl text-bone/90">Selected</p>
+          <p
+            aria-hidden="true"
+            className="hero-word -mt-2 text-[clamp(4.5rem,16vw,12rem)] uppercase"
+          >
+            Work
+          </p>
 
-          <ProjectLedger items={projects} />
+          <SectionHeading as="h1" title="All projects" className="mb-10 mt-10" />
+          <ProjectCards items={projects} />
         </div>
       </main>
 

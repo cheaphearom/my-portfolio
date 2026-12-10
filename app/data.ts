@@ -110,3 +110,6 @@ export const defaultEducation: {
   notes: string;
   sortOrder: number;
 }[] = [];
+
+// Shown in the hero and contact section. Not stored in the database.
+export const siteLocation = "Phnom Penh, Cambodia";
