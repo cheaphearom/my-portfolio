@@ -5,6 +5,7 @@ import type { ExperienceRow } from "../../../lib/db/schema";
 import {
   AddNew,
   Banner,
+  EmptyState,
   EditableItem,
   Field,
   NoDatabase,
@@ -87,7 +88,7 @@ export default async function ExperiencePage({
         ))}
 
         {rows.length === 0 ? (
-          <p className="text-slate">No experience yet. Add your first job above.</p>
+          <EmptyState>No experience yet. Add your first job above.</EmptyState>
         ) : null}
       </div>
     </>

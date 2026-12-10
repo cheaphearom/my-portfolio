@@ -11,6 +11,5 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // .admin-theme keeps the light glass look of the admin portal (globals.css).
-  return <div className="admin-theme flex min-h-full flex-1 flex-col">{children}</div>;
+  return <div className="flex min-h-full flex-1 flex-col bg-night text-bone">{children}</div>;
 }

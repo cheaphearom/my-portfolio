@@ -6,6 +6,7 @@ import type { ProjectRow } from "../../../lib/db/schema";
 import {
   AddNew,
   Banner,
+  EmptyState,
   Checkbox,
   EditableItem,
   Field,
@@ -121,7 +122,7 @@ export default async function ProjectsPage({
               <>
                 {project.title}
                 {project.published ? null : (
-                  <span className="ml-2 rounded bg-sand px-2 py-0.5 text-xs">Draft</span>
+                  <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-smoke">Draft</span>
                 )}
               </>
             }
@@ -135,7 +136,7 @@ export default async function ProjectsPage({
         ))}
 
         {rows.length === 0 ? (
-          <p className="text-slate">No projects yet. Add the first one above.</p>
+          <EmptyState>No projects yet. Add the first one above.</EmptyState>
         ) : null}
       </div>
     </>
