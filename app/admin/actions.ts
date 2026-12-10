@@ -159,7 +159,7 @@ export async function createProject(formData: FormData) {
   await requireAdmin();
 
   const parsed = readProject(formData);
-  if (!parsed.success) back("/admin/projects", "error", firstError(parsed.error));
+  if (!parsed.success) back("/admin/projects/new", "error", firstError(parsed.error));
 
   const db = getDb();
   const [clash] = await db
@@ -167,7 +167,7 @@ export async function createProject(formData: FormData) {
     .from(schema.projects)
     .where(eq(schema.projects.slug, parsed.data.slug))
     .limit(1);
-  if (clash) back("/admin/projects", "error", "That slug is already used");
+  if (clash) back("/admin/projects/new", "error", "That slug is already used");
 
   await db.insert(schema.projects).values(parsed.data);
 
@@ -182,7 +182,7 @@ export async function updateProject(formData: FormData) {
   if (!Number.isInteger(id)) back("/admin/projects", "error", "Invalid project");
 
   const parsed = readProject(formData);
-  if (!parsed.success) back("/admin/projects", "error", firstError(parsed.error));
+  if (!parsed.success) back(`/admin/projects/${id}`, "error", firstError(parsed.error));
 
   const db = getDb();
   const [clash] = await db
@@ -195,7 +195,7 @@ export async function updateProject(formData: FormData) {
       ),
     )
     .limit(1);
-  if (clash) back("/admin/projects", "error", "That slug is already used");
+  if (clash) back(`/admin/projects/${id}`, "error", "That slug is already used");
 
   await db
     .update(schema.projects)
@@ -245,7 +245,7 @@ function readExperience(formData: FormData) {
 export async function createExperience(formData: FormData) {
   await requireAdmin();
   const parsed = readExperience(formData);
-  if (!parsed.success) back("/admin/experience", "error", firstError(parsed.error));
+  if (!parsed.success) back("/admin/experience/new", "error", firstError(parsed.error));
 
   await getDb().insert(schema.experience).values(parsed.data);
 
@@ -259,7 +259,7 @@ export async function updateExperience(formData: FormData) {
   if (!Number.isInteger(id)) back("/admin/experience", "error", "Invalid entry");
 
   const parsed = readExperience(formData);
-  if (!parsed.success) back("/admin/experience", "error", firstError(parsed.error));
+  if (!parsed.success) back(`/admin/experience/${id}`, "error", firstError(parsed.error));
 
   await getDb()
     .update(schema.experience)
@@ -306,7 +306,7 @@ function readEducation(formData: FormData) {
 export async function createEducation(formData: FormData) {
   await requireAdmin();
   const parsed = readEducation(formData);
-  if (!parsed.success) back("/admin/education", "error", firstError(parsed.error));
+  if (!parsed.success) back("/admin/education/new", "error", firstError(parsed.error));
 
   await getDb().insert(schema.education).values(parsed.data);
 
@@ -320,7 +320,7 @@ export async function updateEducation(formData: FormData) {
   if (!Number.isInteger(id)) back("/admin/education", "error", "Invalid entry");
 
   const parsed = readEducation(formData);
-  if (!parsed.success) back("/admin/education", "error", firstError(parsed.error));
+  if (!parsed.success) back(`/admin/education/${id}`, "error", firstError(parsed.error));
 
   await getDb()
     .update(schema.education)
@@ -361,7 +361,7 @@ function readSkill(formData: FormData) {
 export async function createSkill(formData: FormData) {
   await requireAdmin();
   const parsed = readSkill(formData);
-  if (!parsed.success) back("/admin/skills", "error", firstError(parsed.error));
+  if (!parsed.success) back("/admin/skills/new", "error", firstError(parsed.error));
 
   await getDb().insert(schema.skills).values(parsed.data);
 
@@ -375,7 +375,7 @@ export async function updateSkill(formData: FormData) {
   if (!Number.isInteger(id)) back("/admin/skills", "error", "Invalid skill");
 
   const parsed = readSkill(formData);
-  if (!parsed.success) back("/admin/skills", "error", firstError(parsed.error));
+  if (!parsed.success) back(`/admin/skills/${id}`, "error", firstError(parsed.error));
 
   await getDb()
     .update(schema.skills)
