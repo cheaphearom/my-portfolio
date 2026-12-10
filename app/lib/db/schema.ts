@@ -22,6 +22,9 @@ export const profile = pgTable("profile", {
   instagram: text("instagram").notNull().default(""),
   // Public URL of the CV, e.g. "/cv.pdf" (a file in /public) or a full https URL.
   cvUrl: text("cv_url").notNull().default(""),
+  // Portrait shown on the home and About pages: an upload in Vercel Blob, a
+  // /path in /public, or empty to use public/images/profile.jpg.
+  photoUrl: text("photo_url").notNull().default(""),
   // Site appearance: the theme visitors see first ("dark" or "light"), and
   // whether they may switch it with the sun/moon button.
   themeMode: text("theme_mode").notNull().default("dark"),

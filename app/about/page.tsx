@@ -53,7 +53,7 @@ export default async function AboutPage() {
               ) : null}
             </div>
 
-            <Portrait className="mx-auto w-full max-w-xs md:col-span-4 md:col-start-9" />
+            <Portrait photoUrl={profile.photoUrl} name={profile.name} className="mx-auto w-full max-w-xs md:col-span-4 md:col-start-9" />
           </div>
 
           {experience.length > 0 ? (

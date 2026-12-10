@@ -4,8 +4,12 @@ import path from "node:path";
 
 const photoNames = ["profile.jpg", "profile.jpeg", "profile.png", "profile.webp"];
 
-/** Path of the portrait in public/images, or null when there is none. */
-export function getPortraitSrc(): string | null {
+/**
+ * The portrait to show: the photo uploaded in Admin → Profile when there is
+ * one, else a profile.* file in public/images, else null.
+ */
+export function getPortraitSrc(photoUrl = ""): string | null {
+  if (photoUrl.trim()) return photoUrl.trim();
   const photo = photoNames.find((name) =>
     fs.existsSync(path.join(process.cwd(), "public", "images", name)),
   );
