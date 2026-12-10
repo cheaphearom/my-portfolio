@@ -4,11 +4,13 @@ import { requireAdmin } from "../../../lib/auth/session";
 import { getDb, hasDatabase, schema } from "../../../lib/db";
 import {
   Banner,
+  Checkbox,
   Field,
   FormActions,
   FormSection,
   NoDatabase,
   PageTitle,
+  Select,
   SubmitButton,
   TextArea,
 } from "../../_components/ui";
@@ -35,7 +37,7 @@ export default async function ProfilePage({
     <>
       <PageTitle
         title="Profile"
-        description="Your name, intro text and contact links. Empty links are hidden on the site."
+        description="Your name, intro text, contact links and the look of the site. Empty links are hidden on the site."
       />
       <Banner saved={saved} error={error} />
 
@@ -71,6 +73,25 @@ export default async function ProfilePage({
           <Field label="Telegram" name="telegram" defaultValue={profile.telegram} placeholder="https://t.me/…" />
           <Field label="Facebook" name="facebook" defaultValue={profile.facebook} placeholder="https://facebook.com/…" />
           <Field label="Instagram" name="instagram" defaultValue={profile.instagram} placeholder="https://instagram.com/…" />
+        </FormSection>
+
+        <FormSection title="Appearance">
+          <Select
+            label="Site theme"
+            name="themeMode"
+            options={["dark", "light"]}
+            labels={{ dark: "Dark", light: "Light" }}
+            defaultValue={profile.themeMode === "light" ? "light" : "dark"}
+            hint="What visitors see when they open the site."
+          />
+          <div className="sm:pt-6">
+            <Checkbox
+              label="Let visitors switch theme"
+              name="allowThemeSwitch"
+              defaultChecked={profile.allowThemeSwitch}
+              hint="Shows the sun/moon button on the site. Turn off to show everyone the theme above. The admin always keeps its own switch."
+            />
+          </div>
         </FormSection>
 
         <FormActions>

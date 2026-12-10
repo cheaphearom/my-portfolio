@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Anton, Great_Vibes, Inter, JetBrains_Mono } from "next/font/google";
+import { getProfile } from "./lib/content";
 import "./globals.css";
 
 // Body text.
@@ -51,22 +52,29 @@ export const metadata: Metadata = {
   },
 };
 
-// Runs before the page paints so a saved light theme does not flash dark first.
-const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`;
+// Runs before the page paints. When visitors may switch, a saved choice wins
+// over the site default; when they may not, the switch is hidden and the
+// default stays. The admin area always keeps its own switch.
+function themeScript(allowSwitch: boolean) {
+  return `(function(){var d=document.documentElement;var admin=location.pathname.indexOf("/admin")===0;if(!${allowSwitch}&&!admin){d.setAttribute("data-theme-locked","");return}try{var t=localStorage.getItem("theme");if(t==="light")d.dataset.theme="light";else if(t==="dark")delete d.dataset.theme}catch(e){}})()`;
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { themeMode, allowThemeSwitch } = await getProfile();
+
   return (
     <html
       lang="en"
       className={`${inter.variable} ${anton.variable} ${greatVibes.variable} ${jetbrains.variable} h-full antialiased`}
+      data-theme={themeMode === "light" ? "light" : undefined}
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript(allowThemeSwitch) }} />
       </head>
       <body suppressHydrationWarning className="flex min-h-full flex-col">
         {children}

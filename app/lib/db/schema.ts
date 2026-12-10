@@ -22,6 +22,10 @@ export const profile = pgTable("profile", {
   instagram: text("instagram").notNull().default(""),
   // Public URL of the CV, e.g. "/cv.pdf" (a file in /public) or a full https URL.
   cvUrl: text("cv_url").notNull().default(""),
+  // Site appearance: the theme visitors see first ("dark" or "light"), and
+  // whether they may switch it with the sun/moon button.
+  themeMode: text("theme_mode").notNull().default("dark"),
+  allowThemeSwitch: boolean("allow_theme_switch").notNull().default(true),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

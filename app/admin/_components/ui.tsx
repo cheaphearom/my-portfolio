@@ -80,11 +80,16 @@ export function Select({
   name,
   defaultValue,
   options,
+  labels,
+  hint,
 }: {
   label: string;
   name: string;
   defaultValue?: string;
-  options: string[];
+  options: readonly string[];
+  /** Display text per option value; the value itself is shown when missing. */
+  labels?: Record<string, string>;
+  hint?: string;
 }) {
   return (
     <label className={labelClass}>
@@ -92,10 +97,11 @@ export function Select({
       <select name={name} defaultValue={defaultValue} className={inputClass}>
         {options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {labels?.[option] ?? option}
           </option>
         ))}
       </select>
+      <Hint>{hint}</Hint>
     </label>
   );
 }
@@ -104,20 +110,25 @@ export function Checkbox({
   label,
   name,
   defaultChecked = false,
+  hint,
 }: {
   label: string;
   name: string;
   defaultChecked?: boolean;
+  hint?: string;
 }) {
   return (
-    <label className="flex items-center gap-2.5 text-sm text-bone">
+    <label className="flex items-start gap-2.5 text-sm text-bone">
       <input
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
-        className="size-4 rounded accent-blood"
+        className="mt-0.5 size-4 shrink-0 rounded accent-blood"
       />
-      {label}
+      <span>
+        {label}
+        {hint ? <span className="mt-1 block text-xs text-smoke/80">{hint}</span> : null}
+      </span>
     </label>
   );
 }

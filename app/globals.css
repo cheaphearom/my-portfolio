@@ -27,11 +27,16 @@
   color-scheme: dark;
 }
 
+/* The admin turned theme switching off for the public site. */
+[data-theme-locked] .theme-toggle {
+  display: none;
+}
+
 /*
- * Light theme: the same tokens with light values. ThemeToggle sets
- * data-theme="light" on <html>; an inline script in app/layout.tsx applies a
- * saved choice before the first paint. "white" is the strongest text colour
- * and "black" the shadow colour, so both flip too.
+ * Light theme: the same tokens with light values. data-theme="light" on <html>
+ * comes from the admin's default (app/layout.tsx) or a visitor's saved choice.
+ * "white" is the strongest text colour and "black" the shadow colour, so both
+ * flip too.
  */
 :root[data-theme="light"] {
   color-scheme: light;
