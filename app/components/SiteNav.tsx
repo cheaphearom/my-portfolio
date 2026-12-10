@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Sparkle } from "lucide-react";
 
@@ -15,9 +16,15 @@ export default function SiteNav() {
       className="sticky top-0 z-50 border-b border-white/10 bg-night/80 backdrop-blur-md"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link href="/" className="text-[0.7rem] font-semibold uppercase leading-tight tracking-[0.18em]">
-          <span className="block text-blood">Phearom.dev</span>
-          <span className="block text-smoke">Backend developer</span>
+        <Link
+          href="/"
+          className="flex items-center gap-3 text-[0.7rem] font-semibold uppercase leading-tight tracking-[0.18em]"
+        >
+          <Image src="/images/logo-mark.svg" alt="" width={15} height={32} unoptimized priority className="h-8 w-auto" />
+          <span>
+            <span className="block text-blood">Phearom.dev</span>
+            <span className="block text-smoke">Backend developer</span>
+          </span>
         </Link>
 
         <ul className="flex items-center gap-1 text-[0.72rem] font-medium uppercase tracking-[0.16em] sm:gap-2">
