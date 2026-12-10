@@ -1,3 +1,4 @@
+import ImageUploader from "../../_components/ImageUploader";
 import { getProjectIcon, projectIconKeys } from "../../../lib/icons";
 import type { ProjectRow } from "../../../lib/db/schema";
 import { createProject, deleteProject, updateProject } from "../../actions";
@@ -60,15 +61,7 @@ export default function ProjectForm({ project }: { project?: ProjectRow }) {
           </FormSection>
 
           <FormSection title="Images and links">
-            <div className="sm:col-span-2">
-              <TextArea
-                label="Images"
-                name="images"
-                rows={3}
-                defaultValue={project?.images}
-                hint="One per line: a file path such as /images/projects/pos.png, or a full https:// link. The first is the cover."
-              />
-            </div>
+            <ImageUploader name="images" folder="projects" defaultValue={project?.images} />
             <Field label="Repository link" name="repoUrl" defaultValue={project?.repoUrl} placeholder="https://github.com/…" />
             <Field label="Live link" name="liveUrl" defaultValue={project?.liveUrl} placeholder="https://…" />
           </FormSection>

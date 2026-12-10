@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { canOptimize } from "../lib/images";
 import { ArrowRight } from "lucide-react";
 import type { ProjectView } from "../lib/content";
 import { getProjectIcon } from "../lib/icons";
@@ -8,7 +9,7 @@ import { getProjectIcon } from "../lib/icons";
 function Cover({ project }: { project: ProjectView }) {
   const src = project.images[0];
 
-  if (src?.startsWith("/")) {
+  if (src && canOptimize(src)) {
     return (
       <Image
         src={src}
@@ -21,7 +22,7 @@ function Cover({ project }: { project: ProjectView }) {
   }
 
   if (src) {
-    // Remote images are not in next.config remotePatterns, so use a plain img.
+    // Other remote links are not in next.config remotePatterns, so use a plain img.
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
