@@ -69,6 +69,7 @@ const profileSchema = z.object({
   facebook: url,
   instagram: url,
   cvUrl: url,
+  photoUrl: url,
   themeMode: z.enum(["dark", "light"]),
   allowThemeSwitch: z.boolean(),
 });
@@ -87,6 +88,7 @@ export async function saveProfile(formData: FormData) {
     facebook: text(formData, "facebook"),
     instagram: text(formData, "instagram"),
     cvUrl: text(formData, "cvUrl"),
+    photoUrl: text(formData, "photoUrl"),
     themeMode: text(formData, "themeMode"),
     allowThemeSwitch: formData.get("allowThemeSwitch") === "on",
   });

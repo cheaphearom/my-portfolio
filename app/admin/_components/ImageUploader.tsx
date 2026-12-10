@@ -33,11 +33,16 @@ export default function ImageUploader({
   defaultValue = "",
   folder,
   label = "Images",
+  single = false,
+  hint,
 }: {
   name: string;
   defaultValue?: string;
   folder: string;
   label?: string;
+  /** One image only: a new upload replaces the current one. */
+  single?: boolean;
+  hint?: string;
 }) {
   const [images, setImages] = useState<string[]>(() => parse(defaultValue));
   const [pending, setPending] = useState<Pending[]>([]);
@@ -48,7 +53,8 @@ export default function ImageUploader({
 
   async function uploadFiles(files: FileList | File[]) {
     setError("");
-    const list = Array.from(files).filter((file) => file.type.startsWith("image/"));
+    const all = Array.from(files).filter((file) => file.type.startsWith("image/"));
+    const list = single ? all.slice(0, 1) : all;
     if (list.length === 0) {
       setError("Choose an image file: JPG, PNG, WebP, GIF or AVIF.");
       return;
@@ -71,7 +77,7 @@ export default function ImageUploader({
                 items.map((item) => (item.id === id ? { ...item, percent: Math.round(percentage) } : item)),
               ),
           });
-          setImages((current) => [...current, blob.url]);
+          setImages((current) => (single ? [blob.url] : [...current, blob.url]));
         } catch (err) {
           setError(err instanceof Error ? `Upload failed: ${err.message}` : "Upload failed.");
         } finally {
@@ -98,7 +104,7 @@ export default function ImageUploader({
       setError("A link must start with / (a file in /public) or https://.");
       return;
     }
-    setImages((current) => [...current, value]);
+    setImages((current) => (single ? [value] : [...current, value]));
     setLink("");
     setError("");
   }
@@ -117,23 +123,25 @@ export default function ImageUploader({
       <input ref={guardRef} type="text" tabIndex={-1} aria-hidden="true" className="sr-only" readOnly value="" />
 
       {images.length > 0 ? (
-        <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <ul className={single ? "mt-2 grid w-40 gap-3" : "mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3"}>
           {images.map((src, index) => (
             <li
               key={`${src}-${index}`}
-              className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-white/10 bg-night"
+              className={`group relative overflow-hidden rounded-lg border border-white/10 bg-night ${
+                single ? "aspect-[4/5]" : "aspect-[4/3]"
+              }`}
             >
               {/* Admin preview only, so a plain img is fine for any link. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" className="h-full w-full object-cover" />
-              {index === 0 ? (
+              {index === 0 && !single ? (
                 <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-blood px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-snow">
                   <Star size={10} aria-hidden="true" className="fill-current" />
                   Cover
                 </span>
               ) : null}
-              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-gradient-to-t from-black/80 to-transparent p-2">
-                <div className="flex gap-1">
+              <div className={`absolute inset-x-0 bottom-0 flex items-center ${single ? "justify-end" : "justify-between"} gap-1 bg-gradient-to-t from-black/80 to-transparent p-2`}>
+                <div className={single ? "hidden" : "flex gap-1"}>
                   <IconButton label="Move left" disabled={index === 0} onClick={() => move(index, index - 1)}>
                     <ArrowLeft size={14} />
                   </IconButton>
@@ -163,7 +171,7 @@ export default function ImageUploader({
           {pending.map((item) => (
             <li
               key={item.id}
-              className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-white/15 bg-night p-3 text-center"
+              className={`flex ${single ? "aspect-[4/5] w-40" : "aspect-[4/3]"} flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-white/15 bg-night p-3 text-center`}
             >
               <Loader2 size={20} aria-hidden="true" className="animate-spin text-blood" />
               <span className="w-full truncate text-xs text-smoke">{item.name}</span>
@@ -194,13 +202,24 @@ export default function ImageUploader({
           {busy ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <ImagePlus size={20} aria-hidden="true" />}
         </span>
         <span className="text-sm font-medium text-bone">
-          {busy ? "Uploading…" : "Click to upload or drag images here"}
+          {busy
+            ? "Uploading…"
+            : single
+              ? images.length
+                ? "Click or drag a photo here to replace it"
+                : "Click to upload or drag a photo here"
+              : "Click to upload or drag images here"}
         </span>
-        <span className="text-xs text-smoke">JPG, PNG, WebP, GIF or AVIF, up to 10 MB each. The first image is the cover.</span>
+        <span className="text-xs text-smoke">
+          {hint ??
+            (single
+              ? "JPG, PNG, WebP, GIF or AVIF, up to 10 MB."
+              : "JPG, PNG, WebP, GIF or AVIF, up to 10 MB each. The first image is the cover.")}
+        </span>
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-          multiple
+          multiple={!single}
           className="sr-only"
           onChange={(event) => {
             if (event.target.files?.length) void uploadFiles(event.target.files);
@@ -212,7 +231,7 @@ export default function ImageUploader({
       <details className="mt-3">
         <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-xs text-smoke hover:text-bone [&::-webkit-details-marker]:hidden">
           <Link2 size={13} aria-hidden="true" />
-          Or add an image by link
+          {single ? "Or use a link" : "Or add an image by link"}
         </summary>
         <div className="mt-2 flex gap-2">
           <input

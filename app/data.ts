@@ -16,6 +16,7 @@ export const defaultProfile = {
   facebook: "",
   instagram: "",
   cvUrl: "",
+  photoUrl: "",
   themeMode: "dark" as ThemeMode,
   allowThemeSwitch: true,
 };

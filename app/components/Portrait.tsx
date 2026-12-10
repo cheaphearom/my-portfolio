@@ -1,8 +1,17 @@
 import Image from "next/image";
+import { canOptimize } from "../lib/images";
 import { getPortraitSrc } from "../lib/portrait";
 
-export default function Portrait({ className = "" }: { className?: string }) {
-  const src = getPortraitSrc();
+export default function Portrait({
+  photoUrl = "",
+  name = "Phearom",
+  className = "",
+}: {
+  photoUrl?: string;
+  name?: string;
+  className?: string;
+}) {
+  const src = getPortraitSrc(photoUrl);
 
   return (
     <div className={`relative ${className}`}>
@@ -11,8 +20,9 @@ export default function Portrait({ className = "" }: { className?: string }) {
         {src ? (
           <Image
             src={src}
-            alt="Portrait of Phearom"
+            alt={`Portrait of ${name}`}
             fill
+            unoptimized={!canOptimize(src)}
             sizes="(min-width: 768px) 320px, 80vw"
             className="object-cover grayscale-[35%]"
           />

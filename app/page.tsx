@@ -21,6 +21,7 @@ import {
   getSkills,
   type ExperienceView,
 } from "./lib/content";
+import { canOptimize } from "./lib/images";
 import { getPortraitSrc } from "./lib/portrait";
 import { siteLocation } from "./data";
 
@@ -54,7 +55,7 @@ export default async function Home() {
     getEducation(),
   ]);
 
-  const portrait = getPortraitSrc();
+  const portrait = getPortraitSrc(profile.photoUrl);
   const [firstName, ...rest] = profile.name.trim().split(/\s+/);
   const lastName = rest.join(" ");
   const intro = profile.about.split(/(?<=\.)\s/)[0] ?? "";
@@ -98,6 +99,7 @@ export default async function Home() {
                   alt={`Portrait of ${profile.name}`}
                   fill
                   priority
+                  unoptimized={!canOptimize(portrait)}
                   sizes="(min-width: 1024px) 576px, 90vw"
                   className="hero-photo object-cover object-top"
                 />

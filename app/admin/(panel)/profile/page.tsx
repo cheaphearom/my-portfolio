@@ -14,6 +14,7 @@ import {
   Select,
   TextArea,
 } from "../../_components/ui";
+import ImageUploader from "../../_components/ImageUploader";
 import { saveProfile } from "../../actions";
 
 export default async function ProfilePage({
@@ -57,6 +58,20 @@ export default async function ProfilePage({
                   hint="The first sentence is shown on the home page, the whole text on the About page."
                 />
               </div>
+            </FormSection>
+
+            <FormSection
+              title="Photo"
+              description="Your portrait on the home and About pages. A tall photo (about 4:5) on a plain background works best."
+            >
+              <ImageUploader
+                name="photoUrl"
+                folder="profile"
+                label="Profile photo"
+                single
+                defaultValue={profile.photoUrl}
+                hint="JPG, PNG, WebP or AVIF, up to 10 MB. Remove it to go back to the default photo."
+              />
             </FormSection>
 
             <FormSection title="Contact">
