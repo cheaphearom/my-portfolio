@@ -19,6 +19,36 @@ export const priorityLabels: Record<PlanPriority, string> = {
   high: "High",
 };
 
+export const projectStatuses = ["planning", "active", "on_hold", "done"] as const;
+export type ProjectStatus = (typeof projectStatuses)[number];
+export const projectStatusLabels: Record<ProjectStatus, string> = {
+  planning: "Planning",
+  active: "Active",
+  on_hold: "On hold",
+  done: "Done",
+};
+
+/** Project colours: a swatch class and a bar class for the timeline. */
+export const projectColors = {
+  blue: { label: "Blue", swatch: "bg-indigo-500", soft: "bg-indigo-500/15 text-indigo-300 light:text-indigo-800" },
+  red: { label: "Red", swatch: "bg-red-500", soft: "bg-red-500/15 text-red-300 light:text-red-800" },
+  amber: { label: "Amber", swatch: "bg-amber-400", soft: "bg-amber-400/15 text-amber-300 light:text-amber-800" },
+  green: { label: "Green", swatch: "bg-emerald-500", soft: "bg-emerald-500/15 text-emerald-300 light:text-emerald-800" },
+  sky: { label: "Sky", swatch: "bg-sky-400", soft: "bg-sky-400/15 text-sky-300 light:text-sky-800" },
+  pink: { label: "Pink", swatch: "bg-pink-500", soft: "bg-pink-500/15 text-pink-300 light:text-pink-800" },
+  slate: { label: "Grey", swatch: "bg-slate-400", soft: "bg-slate-400/15 text-slate-300 light:text-slate-700" },
+} as const;
+export type ProjectColor = keyof typeof projectColors;
+export const projectColorKeys = Object.keys(projectColors) as ProjectColor[];
+export function colorOf(value: string) {
+  return projectColors[(value in projectColors ? value : "blue") as ProjectColor];
+}
+
+/** Whole days from a to b (b - a). */
+export function daysBetween(a: string, b: string) {
+  return Math.round((toDate(b).getTime() - toDate(a).getTime()) / 86_400_000);
+}
+
 const dayPattern = /^\d{4}-\d{2}-\d{2}$/;
 const monthPattern = /^\d{4}-\d{2}$/;
 

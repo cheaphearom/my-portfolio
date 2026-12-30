@@ -8,10 +8,13 @@ import { DangerZone, EditorForm, Field, FormSection, SaveCard, Select, TextArea 
 export default function PlanForm({
   plan,
   date,
+  project,
   projects,
 }: {
   plan?: PlanRow;
   date?: string;
+  /** Prefills the project of a new task. */
+  project?: string;
   /** Project names to suggest: past planner projects and portfolio projects. */
   projects: string[];
 }) {
@@ -30,7 +33,7 @@ export default function PlanForm({
               <Field
                 label="Project"
                 name="project"
-                defaultValue={plan?.project}
+                defaultValue={plan?.project ?? project}
                 placeholder="BROWN App API"
                 suggestions={projects}
                 hint="Any job, client or project. Pick a suggestion or type a new one."

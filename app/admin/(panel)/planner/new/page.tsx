@@ -8,12 +8,12 @@ import { projectSuggestions } from "../projects";
 export default async function NewPlanPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; date?: string }>;
+  searchParams: Promise<{ error?: string; date?: string; project?: string }>;
 }) {
   await requireAdmin();
   if (!hasDatabase()) return <NoDatabase />;
 
-  const { error, date } = await searchParams;
+  const { error, date, project } = await searchParams;
   const day = date && isDay(date) ? date : today();
   const projects = await projectSuggestions();
 
@@ -24,7 +24,7 @@ export default async function NewPlanPage({
         back={{ href: `/admin/planner?month=${day.slice(0, 7)}&day=${day}`, label: "Planner" }}
       />
       <Banner error={error} />
-      <PlanForm date={day} projects={projects} />
+      <PlanForm date={day} project={project?.slice(0, 100)} projects={projects} />
     </>
   );
 }

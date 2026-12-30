@@ -7,7 +7,7 @@ import * as z from "zod";
 import { deleteSession, requireAdmin } from "../lib/auth/session";
 import { getDb, schema } from "../lib/db";
 import { projectIconKeys } from "../lib/icons";
-import { isDay, planPriorities, planStatuses } from "../lib/planner";
+import { isDay, planPriorities, planStatuses, projectColorKeys, projectStatuses } from "../lib/planner";
 
 // Every export below is a Server Action, so each one re-checks the session
 // with requireAdmin(): actions can be called by direct POST, not only from the UI.
@@ -524,6 +524,99 @@ export async function setPlanStatus(formData: FormData) {
     .returning({ startDate: schema.plans.startDate });
   if (!plan) back("/admin/planner", "error", "Task not found");
 
+  const returnTo = text(formData, "return");
+  if (/^\/admin\/planner\/projects\/\d+$/.test(returnTo)) redirect(`${returnTo}?saved=1`);
   const day = text(formData, "day");
   backToPlanner(isDay(day) ? day : plan.startDate);
+}
+
+// ------------------------------------------------------- planner projects
+
+const workProjectSchema = z
+  .object({
+    name: z.string().trim().min(1, "Name is required").max(100),
+    client: z.string().trim().max(100),
+    description: z.string().trim().max(5000),
+    status: z.enum(projectStatuses),
+    color: z.enum(projectColorKeys as [string, ...string[]]),
+    startDate: z.string().trim().refine((v) => v === "" || isDay(v), "Pick a valid date"),
+    dueDate: z.string().trim().refine((v) => v === "" || isDay(v), "Pick a valid date"),
+  })
+  .refine((p) => !p.startDate || !p.dueDate || p.dueDate >= p.startDate, {
+    message: "must be on or after the start date",
+    path: ["dueDate"],
+  });
+
+function readWorkProject(formData: FormData) {
+  const parsed = workProjectSchema.safeParse({
+    name: text(formData, "name"),
+    client: text(formData, "client"),
+    description: text(formData, "description"),
+    status: text(formData, "status"),
+    color: text(formData, "color"),
+    startDate: text(formData, "startDate"),
+    dueDate: text(formData, "dueDate"),
+  });
+  if (!parsed.success) return parsed;
+  return {
+    success: true as const,
+    data: { ...parsed.data, startDate: parsed.data.startDate || null, dueDate: parsed.data.dueDate || null },
+  };
+}
+
+async function nameTaken(name: string, exceptId?: number) {
+  const where = exceptId
+    ? and(eq(schema.workProjects.name, name), ne(schema.workProjects.id, exceptId))
+    : eq(schema.workProjects.name, name);
+  const [row] = await getDb().select({ id: schema.workProjects.id }).from(schema.workProjects).where(where).limit(1);
+  return Boolean(row);
+}
+
+export async function createWorkProject(formData: FormData) {
+  await requireAdmin();
+  const parsed = readWorkProject(formData);
+  if (!parsed.success) {
+    redirect(`/admin/planner/projects/new?error=${encodeURIComponent(firstError(parsed.error))}`);
+  }
+  if (await nameTaken(parsed.data.name)) {
+    redirect(`/admin/planner/projects/new?error=${encodeURIComponent("name: a project with this name already exists")}`);
+  }
+  const [row] = await getDb().insert(schema.workProjects).values(parsed.data).returning({ id: schema.workProjects.id });
+  redirect(`/admin/planner/projects/${row.id}?saved=1`);
+}
+
+export async function updateWorkProject(formData: FormData) {
+  await requireAdmin();
+  const id = Number(text(formData, "id"));
+  if (!Number.isInteger(id)) redirect(`/admin/planner?view=projects&error=${encodeURIComponent("Invalid project")}`);
+
+  const parsed = readWorkProject(formData);
+  if (!parsed.success) back(`/admin/planner/projects/${id}`, "error", firstError(parsed.error));
+  if (await nameTaken(parsed.data.name, id)) {
+    back(`/admin/planner/projects/${id}`, "error", "name: a project with this name already exists");
+  }
+
+  const db = getDb();
+  const [old] = await db
+    .select({ name: schema.workProjects.name })
+    .from(schema.workProjects)
+    .where(eq(schema.workProjects.id, id))
+    .limit(1);
+  if (!old) redirect(`/admin/planner?view=projects&error=${encodeURIComponent("Project not found")}`);
+
+  await db.update(schema.workProjects).set(parsed.data).where(eq(schema.workProjects.id, id));
+  // Keep the project's tasks linked after a rename.
+  if (old.name !== parsed.data.name) {
+    await db.update(schema.plans).set({ project: parsed.data.name }).where(eq(schema.plans.project, old.name));
+  }
+  back(`/admin/planner/projects/${id}`, "saved");
+}
+
+export async function deleteWorkProject(formData: FormData) {
+  await requireAdmin();
+  const id = Number(text(formData, "id"));
+  if (!Number.isInteger(id)) redirect(`/admin/planner?view=projects&error=${encodeURIComponent("Invalid project")}`);
+  // Its tasks stay in the planner under the same project name.
+  await getDb().delete(schema.workProjects).where(eq(schema.workProjects.id, id));
+  redirect("/admin/planner?view=projects&saved=1");
 }

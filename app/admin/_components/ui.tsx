@@ -489,9 +489,11 @@ export function SaveCard({
 export function DangerZone({
   action,
   label,
+  note = "This removes it from the site. It cannot be undone.",
 }: {
   action: (formData: FormData) => void | Promise<void>;
   label: string;
+  note?: string;
 }) {
   return (
     <details className="rounded-xl border border-red-500/20 bg-red-500/[0.04] p-5">
@@ -499,7 +501,7 @@ export function DangerZone({
         <Trash2 size={15} aria-hidden="true" />
         Delete {label}
       </summary>
-      <p className="mt-4 text-xs leading-5 text-smoke">This removes it from the site. It cannot be undone.</p>
+      <p className="mt-4 text-xs leading-5 text-smoke">{note}</p>
       <button
         type="submit"
         formAction={action}

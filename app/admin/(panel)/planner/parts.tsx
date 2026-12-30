@@ -100,3 +100,24 @@ export function PanelCard({
     </section>
   );
 }
+
+export function percent({ done, total }: { done: number; total: number }) {
+  return total ? Math.round((done / total) * 100) : 0;
+}
+
+export function ProgressBar({ value, small = false }: { value: number; small?: boolean }) {
+  return (
+    <div
+      role="progressbar"
+      aria-valuenow={value}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      className={`mt-2 overflow-hidden rounded-full bg-white/10 ${small ? "h-1.5" : "h-2.5"}`}
+    >
+      <div
+        className={`h-full rounded-full ${value === 100 ? "bg-emerald-500" : "bg-blood"}`}
+        style={{ width: `${value}%` }}
+      />
+    </div>
+  );
+}

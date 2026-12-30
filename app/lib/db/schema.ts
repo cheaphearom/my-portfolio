@@ -104,6 +104,22 @@ export const messages = pgTable("messages", {
     .defaultNow(),
 });
 
+// Admin-only planner: your work projects. Tasks link to one by its name
+// (plans.project), so renaming a project renames it on its tasks too.
+export const workProjects = pgTable("work_projects", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  client: text("client").notNull().default(""),
+  description: text("description").notNull().default(""),
+  // "planning", "active", "on_hold" or "done".
+  status: text("status").notNull().default("active"),
+  startDate: date("start_date", { mode: "string" }),
+  dueDate: date("due_date", { mode: "string" }),
+  // One of the colours in app/lib/planner.ts.
+  color: text("color").notNull().default("blue"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 // Admin-only planner: tasks on a calendar. Dates are "YYYY-MM-DD" strings.
 export const plans = pgTable(
   "plans",
@@ -148,3 +164,4 @@ export type EducationRow = typeof education.$inferSelect;
 export type SkillRow = typeof skills.$inferSelect;
 export type MessageRow = typeof messages.$inferSelect;
 export type PlanRow = typeof plans.$inferSelect;
+export type WorkProjectRow = typeof workProjects.$inferSelect;
