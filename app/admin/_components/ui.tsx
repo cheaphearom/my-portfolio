@@ -167,7 +167,7 @@ export function Checkbox({
 }
 
 const buttonTones = {
-  primary: "bg-blood text-snow shadow-sm hover:bg-[#ff2a24]",
+  primary: "bg-blood text-snow shadow-sm hover:brightness-110",
   danger: "bg-red-600/15 text-red-300 ring-1 ring-inset ring-red-500/40 hover:bg-red-600/25 light:text-red-700",
   quiet: "text-bone ring-1 ring-inset ring-white/15 hover:bg-white/5",
 };

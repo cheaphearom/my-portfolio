@@ -220,7 +220,7 @@ export default function AdminShell({
                         {narrow ? null : <span className="truncate">{label}</span>}
                         {badge ? (
                           <span
-                            className={`rounded-full bg-snow text-[0.65rem] font-semibold text-[#c4120f] ${
+                            className={`rounded-full bg-snow text-[0.65rem] font-semibold text-[#26267a] ${
                               narrow ? "absolute right-1 top-1 size-2" : "ml-auto px-1.5 py-0.5 leading-none"
                             }`}
                           >
@@ -267,7 +267,7 @@ export default function AdminShell({
             <Link
               href="/"
               target="_blank"
-              className="inline-flex items-center gap-2 rounded-lg bg-blood px-3 py-2 text-sm font-semibold text-snow hover:bg-[#ff2a24]"
+              className="inline-flex items-center gap-2 rounded-lg bg-blood px-3 py-2 text-sm font-semibold text-snow hover:brightness-110"
             >
               <ExternalLink size={15} aria-hidden="true" />
               <span className="hidden sm:inline">View site</span>

@@ -140,7 +140,17 @@ body {
   }
 }
 
-/* Admin sidebar: always deep red with light text, in both themes. The tokens
+/* Admin accent: dark blue instead of the site's red. Warnings and delete
+   buttons keep their own red. */
+.admin-theme {
+  --color-blood: #5050d8;
+  --color-ember: #26267a;
+}
+:root[data-theme="light"] .admin-theme {
+  --color-blood: #2e2e8f;
+}
+
+/* Admin sidebar: always dark blue with light text, in both themes. The tokens
    are reset to their dark values inside it; --admin-page keeps the page colour
    (worked out on <html>) for the selected tab. */
 :root {
@@ -151,11 +161,11 @@ body {
   color-scheme: dark;
   --color-night: #070707;
   --color-coal: #121212;
-  --color-smoke: #d9b3ae;
+  --color-smoke: #b4b4e0;
   --color-bone: #f6ecea;
   --color-white: #ffffff;
   --color-black: #000000;
-  background: linear-gradient(180deg, #a3120e 0%, #6e0b09 45%, #3d0605 100%);
+  background: linear-gradient(180deg, #2c2c86 0%, #1f1f63 50%, #14143f 100%);
 }
 
 /* Admin sidebar: the selected item joins the page like a tab, with curved

@@ -488,7 +488,7 @@ async function ListView({ search, today }: { search: Search; today: string }) {
           <div className="flex items-end gap-2">
             <button
               type="submit"
-              className="rounded-lg bg-blood px-4 py-2 text-sm font-semibold text-snow hover:bg-[#ff2a24]"
+              className="rounded-lg bg-blood px-4 py-2 text-sm font-semibold text-snow hover:brightness-110"
             >
               Filter
             </button>
