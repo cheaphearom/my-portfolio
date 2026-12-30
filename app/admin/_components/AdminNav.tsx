@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Briefcase,
+  CalendarDays,
   FolderKanban,
   GraduationCap,
   LayoutDashboard,
@@ -14,6 +15,7 @@ import {
 
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/planner", label: "Planner", icon: CalendarDays },
   { href: "/admin/profile", label: "Profile", icon: User },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban },
   { href: "/admin/experience", label: "Experience", icon: Briefcase },
