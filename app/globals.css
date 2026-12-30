@@ -198,3 +198,9 @@ body {
     border-radius: 0.75rem;
   }
 }
+
+/* Keep the logo's underscore in the brand red on the blue sidebar, where the
+   admin's blue accent would disappear into the background. */
+.admin-sidebar .logo-underscore {
+  fill: #ff4a42;
+}
