@@ -34,21 +34,34 @@ export function Field({
   required = false,
   placeholder,
   hint,
+  suggestions,
 }: {
   label: string;
   name: string;
   defaultValue?: string | number;
-  type?: "text" | "email" | "number" | "url";
+  type?: "text" | "email" | "number" | "url" | "date";
   required?: boolean;
   placeholder?: string;
   hint?: string;
+  /** Values offered while typing; any other value is still allowed. */
+  suggestions?: string[];
 }) {
+  const listId = suggestions?.length ? `${name}-suggestions` : undefined;
   return (
     <label className={labelClass}>
       <LabelText label={label} required={required} />
+      {listId ? (
+        <datalist id={listId}>
+          {suggestions!.map((value) => (
+            <option key={value} value={value} />
+          ))}
+        </datalist>
+      ) : null}
       <input
         name={name}
         type={type}
+        list={listId}
+        autoComplete={listId ? "off" : undefined}
         defaultValue={defaultValue}
         required={required}
         placeholder={placeholder}
@@ -203,9 +216,11 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function Banner({
   saved,
   error,
+  savedText = "Saved. The public site updates within a minute.",
 }: {
   saved?: string | string[];
   error?: string | string[];
+  savedText?: string;
 }) {
   const errorText = Array.isArray(error) ? error[0] : error;
   if (errorText) {
@@ -224,7 +239,7 @@ export function Banner({
         role="status"
         className="mb-6 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200 light:text-emerald-800"
       >
-        Saved. The public site updates within a minute.
+        {savedText}
       </p>
     );
   }

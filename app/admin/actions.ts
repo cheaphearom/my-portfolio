@@ -7,6 +7,7 @@ import * as z from "zod";
 import { deleteSession, requireAdmin } from "../lib/auth/session";
 import { getDb, schema } from "../lib/db";
 import { projectIconKeys } from "../lib/icons";
+import { isDay, planPriorities, planStatuses } from "../lib/planner";
 
 // Every export below is a Server Action, so each one re-checks the session
 // with requireAdmin(): actions can be called by direct POST, not only from the UI.
@@ -425,4 +426,104 @@ export async function deleteMessage(formData: FormData) {
 
   revalidatePath("/admin", "layout");
   back("/admin/messages", "saved");
+}
+
+// ---------------------------------------------------------------- planner
+// Admin-only, so nothing on the public site needs refreshing.
+
+const planSchema = z
+  .object({
+    title: z.string().trim().min(1, "Title is required").max(200),
+    notes: z.string().trim().max(5000),
+    startDate: z.string().trim().refine(isDay, "Pick a valid date"),
+    endDate: z
+      .string()
+      .trim()
+      .refine((value) => value === "" || isDay(value), "Pick a valid end date"),
+    status: z.enum(planStatuses),
+    priority: z.enum(planPriorities),
+    project: z.string().trim().max(100),
+  })
+  .refine((plan) => plan.endDate === "" || plan.endDate >= plan.startDate, {
+    message: "must be on or after the start date",
+    path: ["endDate"],
+  });
+
+function readPlan(formData: FormData) {
+  const parsed = planSchema.safeParse({
+    title: text(formData, "title"),
+    notes: text(formData, "notes"),
+    startDate: text(formData, "startDate"),
+    endDate: text(formData, "endDate"),
+    status: text(formData, "status"),
+    priority: text(formData, "priority"),
+    project: text(formData, "project"),
+  });
+  if (!parsed.success) return parsed;
+  const { endDate, ...rest } = parsed.data;
+  return {
+    success: true as const,
+    data: { ...rest, endDate: endDate && endDate !== rest.startDate ? endDate : null },
+  };
+}
+
+function backToPlanner(day: string): never {
+  redirect(`/admin/planner?month=${day.slice(0, 7)}&day=${day}&saved=1`);
+}
+
+export async function createPlan(formData: FormData) {
+  await requireAdmin();
+  const parsed = readPlan(formData);
+  if (!parsed.success) {
+    const day = text(formData, "startDate");
+    redirect(
+      `/admin/planner/new?error=${encodeURIComponent(firstError(parsed.error))}${isDay(day) ? `&date=${day}` : ""}`,
+    );
+  }
+
+  await getDb().insert(schema.plans).values(parsed.data);
+  backToPlanner(parsed.data.startDate);
+}
+
+export async function updatePlan(formData: FormData) {
+  await requireAdmin();
+  const id = Number(text(formData, "id"));
+  if (!Number.isInteger(id)) back("/admin/planner", "error", "Invalid task");
+
+  const parsed = readPlan(formData);
+  if (!parsed.success) back(`/admin/planner/${id}`, "error", firstError(parsed.error));
+
+  await getDb().update(schema.plans).set(parsed.data).where(eq(schema.plans.id, id));
+  backToPlanner(parsed.data.startDate);
+}
+
+export async function deletePlan(formData: FormData) {
+  await requireAdmin();
+  const id = Number(text(formData, "id"));
+  if (!Number.isInteger(id)) back("/admin/planner", "error", "Invalid task");
+
+  const [plan] = await getDb()
+    .delete(schema.plans)
+    .where(eq(schema.plans.id, id))
+    .returning({ startDate: schema.plans.startDate });
+  if (!plan) back("/admin/planner", "error", "Task not found");
+  backToPlanner(plan.startDate);
+}
+
+/** One-click status change from the calendar's side panel. */
+export async function setPlanStatus(formData: FormData) {
+  await requireAdmin();
+  const id = Number(text(formData, "id"));
+  const status = z.enum(planStatuses).safeParse(text(formData, "status"));
+  if (!Number.isInteger(id) || !status.success) back("/admin/planner", "error", "Invalid task");
+
+  const [plan] = await getDb()
+    .update(schema.plans)
+    .set({ status: status.data })
+    .where(eq(schema.plans.id, id))
+    .returning({ startDate: schema.plans.startDate });
+  if (!plan) back("/admin/planner", "error", "Task not found");
+
+  const day = text(formData, "day");
+  backToPlanner(isDay(day) ? day : plan.startDate);
 }

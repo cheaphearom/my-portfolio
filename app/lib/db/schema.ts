@@ -1,5 +1,6 @@
 import {
   boolean,
+  date,
   index,
   integer,
   pgTable,
@@ -103,6 +104,29 @@ export const messages = pgTable("messages", {
     .defaultNow(),
 });
 
+// Admin-only planner: tasks on a calendar. Dates are "YYYY-MM-DD" strings.
+export const plans = pgTable(
+  "plans",
+  {
+    id: serial("id").primaryKey(),
+    title: text("title").notNull(),
+    notes: text("notes").notNull().default(""),
+    startDate: date("start_date", { mode: "string" }).notNull(),
+    // Null for a one-day task; otherwise the last day of the range.
+    endDate: date("end_date", { mode: "string" }),
+    // "todo", "doing" or "done".
+    status: text("status").notNull().default("todo"),
+    // "low", "normal" or "high".
+    priority: text("priority").notNull().default("normal"),
+    // Free text, so any job or client fits, not only portfolio projects.
+    project: text("project").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("plans_start_date_idx").on(table.startDate, table.endDate)],
+);
+
 // Rows used to rate-limit login attempts and contact-form submissions.
 // Serverless instances do not share memory, so the counter lives in the database.
 export const rateEvents = pgTable(
@@ -123,3 +147,4 @@ export type ExperienceRow = typeof experience.$inferSelect;
 export type EducationRow = typeof education.$inferSelect;
 export type SkillRow = typeof skills.$inferSelect;
 export type MessageRow = typeof messages.$inferSelect;
+export type PlanRow = typeof plans.$inferSelect;
