@@ -139,3 +139,52 @@ body {
     animation: none !important;
   }
 }
+
+/* Admin sidebar: always deep red with light text, in both themes. The tokens
+   are reset to their dark values inside it; --admin-page keeps the page colour
+   (worked out on <html>) for the selected tab. */
+:root {
+  --admin-page: var(--color-night);
+  --admin-page-ink: var(--color-white);
+}
+.admin-sidebar {
+  color-scheme: dark;
+  --color-night: #070707;
+  --color-coal: #121212;
+  --color-smoke: #d9b3ae;
+  --color-bone: #f6ecea;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  background: linear-gradient(180deg, #a3120e 0%, #6e0b09 45%, #3d0605 100%);
+}
+
+/* Admin sidebar: the selected item joins the page like a tab, with curved
+   corners above and below it (as in the wide sidebar only). */
+@media (min-width: 768px) {
+  .admin-sidebar.w-64 .nav-active::before,
+  .admin-sidebar.w-64 .nav-active::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: 1rem;
+    height: 1rem;
+    background: transparent;
+    pointer-events: none;
+  }
+  .admin-sidebar.w-64 .nav-active::before {
+    top: -1rem;
+    border-bottom-right-radius: 1rem;
+    box-shadow: 0.5rem 0.5rem 0 0.5rem var(--admin-page);
+  }
+  .admin-sidebar.w-64 .nav-active::after {
+    bottom: -1rem;
+    border-top-right-radius: 1rem;
+    box-shadow: 0.5rem -0.5rem 0 0.5rem var(--admin-page);
+  }
+}
+@media (max-width: 767px) {
+  .admin-sidebar .nav-active > a {
+    margin-right: 0.75rem;
+    border-radius: 0.75rem;
+  }
+}
