@@ -39,7 +39,7 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-blood px-4 py-2.5 text-sm font-semibold text-snow transition-colors hover:bg-[#ff2a24] disabled:opacity-60"
+        className="w-full rounded-lg bg-blood px-4 py-2.5 text-sm font-semibold text-snow transition-colors hover:brightness-110 disabled:opacity-60"
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>
