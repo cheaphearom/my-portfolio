@@ -2,10 +2,11 @@ import "server-only";
 import { asc, ne } from "drizzle-orm";
 import { getDb, schema } from "../../../lib/db";
 
-/** Project names to suggest: those used in the planner, then portfolio project titles. */
+/** Project names to suggest: planner projects, names used on tasks, then portfolio project titles. */
 export async function projectSuggestions(): Promise<string[]> {
   const db = getDb();
-  const [used, portfolio] = await Promise.all([
+  const [work, used, portfolio] = await Promise.all([
+    db.select({ name: schema.workProjects.name }).from(schema.workProjects).orderBy(asc(schema.workProjects.name)),
     db
       .selectDistinct({ name: schema.plans.project })
       .from(schema.plans)
@@ -16,5 +17,5 @@ export async function projectSuggestions(): Promise<string[]> {
       .from(schema.projects)
       .orderBy(asc(schema.projects.sortOrder), asc(schema.projects.id)),
   ]);
-  return [...new Set([...used, ...portfolio].map((row) => row.name))];
+  return [...new Set([...work, ...used, ...portfolio].map((row) => row.name))];
 }

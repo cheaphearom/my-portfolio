@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, asc, count, eq, gte, inArray, lt, lte, ne, sql, type SQL } from "drizzle-orm";
-import { CalendarDays, ChevronLeft, ChevronRight, List, Plus } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, FolderKanban, List, Plus } from "lucide-react";
 import { requireAdmin } from "../../../lib/auth/session";
 import { getDb, hasDatabase, schema } from "../../../lib/db";
 import type { PlanRow } from "../../../lib/db/schema";
@@ -27,7 +27,8 @@ import {
   NoDatabase,
   PageTitle,
 } from "../../_components/ui";
-import { PanelCard, PlanBadges, PlanItem, statusChip, statusDot } from "./parts";
+import { PanelCard, PlanBadges, PlanItem, ProgressBar, percent, statusChip, statusDot } from "./parts";
+import ProjectsView from "./ProjectsView";
 
 type Search = {
   view?: string;
@@ -38,6 +39,7 @@ type Search = {
   status?: string;
   project?: string;
   priority?: string;
+  pstatus?: string;
   saved?: string;
   error?: string;
 };
@@ -52,7 +54,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
 
   const search = await searchParams;
   const today = getToday();
-  const view = search.view === "list" ? "list" : "calendar";
+  const view = search.view === "list" || search.view === "projects" ? search.view : "calendar";
   const db = getDb();
 
   const [[todo], [doing], [overdue], [dueToday]] = await Promise.all([
@@ -104,6 +106,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
         {[
           { key: "calendar", label: "Calendar", icon: CalendarDays, href: "/admin/planner" },
           { key: "list", label: "List", icon: List, href: "/admin/planner?view=list" },
+          { key: "projects", label: "Projects", icon: FolderKanban, href: "/admin/planner?view=projects" },
         ].map(({ key, label, icon: Icon, href }) => (
           <Link
             key={key}
@@ -119,7 +122,9 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
         ))}
       </nav>
 
-      {view === "list" ? (
+      {view === "projects" ? (
+        <ProjectsView filter={search.pstatus} today={today} />
+      ) : view === "list" ? (
         <ListView search={search} today={today} />
       ) : (
         <CalendarView search={search} today={today} />
@@ -579,23 +584,3 @@ async function ListView({ search, today }: { search: Search; today: string }) {
   );
 }
 
-function percent({ done, total }: { done: number; total: number }) {
-  return total ? Math.round((done / total) * 100) : 0;
-}
-
-function ProgressBar({ value, small = false }: { value: number; small?: boolean }) {
-  return (
-    <div
-      role="progressbar"
-      aria-valuenow={value}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      className={`mt-2 overflow-hidden rounded-full bg-white/10 ${small ? "h-1.5" : "h-2.5"}`}
-    >
-      <div
-        className={`h-full rounded-full ${value === 100 ? "bg-emerald-500" : "bg-blood"}`}
-        style={{ width: `${value}%` }}
-      />
-    </div>
-  );
-}
