@@ -1,0 +1,28 @@
+{
+  "name": "cartoon-maker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "remotion studio src/index.tsx",
+    "video": "node scripts/make-video.ts",
+    "test": "node --test src/*.test.ts",
+    "typecheck": "tsc"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "6.0.3",
+    "@remotion/cli": "4.0.553",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "remotion": "4.0.553"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
