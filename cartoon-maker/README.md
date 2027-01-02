@@ -4,31 +4,39 @@ Write a story in a text file and get an MP4 cartoon for YouTube (16:9) and Short
 
 This is a separate project from the portfolio site. It needs Node.js 22.18 or newer.
 
-## Make a video
+## Start
 
 ```bash
 cd cartoon-maker
 npm install
+npm start
+```
+
+The page opens at http://localhost:4321. It runs only on your computer, and nobody else can open it.
+Keep the terminal window open while you use it.
+
+- **New story** makes a story with two characters to start from. Changes are saved as you type.
+- **Click a character** at the top to change their hair, clothes and voice.
+- **The buttons** above the story write a line for you, below the line you are on.
+- **Play from line** shows the cartoon from where you are in the text.
+- **Add sound to preview** records the voices, so you hear them on the page.
+- **Make video** makes the wide and the tall MP4, ready to download.
+
+The first time, it also downloads a small browser that draws the frames, and the voices (about 100 MB).
+After that, everything runs on your computer and costs nothing.
+
+## Without the page
+
+```bash
 npm run video -- lost-kite
 ```
 
-The videos are saved in `cartoon-maker/out/`. The first run also downloads a small browser that draws the frames, and the voices (about 100 MB).
-After that, everything runs on your computer and costs nothing.
-Add `landscape` or `vertical` at the end to make only one shape.
-
-To watch a story while you change it:
-
-```bash
-npm run preview
-```
-
-After changing what someone says, update the sound for the preview with `npm run video -- lost-kite sound`.
-
-To preview another story, change `storyName` in the panel on the right.
+Videos are saved in `cartoon-maker/out/`. Add `landscape` or `vertical` to make only one shape, or `sound` for only the sound.
+`npm run preview` opens Remotion's own preview.
 
 ## Write your own story
 
-Copy `public/stories/lost-kite.txt`, give it a new name such as `my-story.txt`, and run `npm run video -- my-story`.
+Stories are text files in `public/stories/`. This is everything you can write in them.
 If there is a mistake, you are told which line it is on.
 
 ```

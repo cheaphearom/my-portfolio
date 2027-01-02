@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "node scripts/page.ts",
     "preview": "remotion studio src/index.tsx",
     "video": "node scripts/make-video.ts",
     "test": "node --test src/*.test.ts scripts/*.test.ts",
@@ -15,10 +16,12 @@
   "dependencies": {
     "@fontsource/baloo-2": "6.0.3",
     "@remotion/cli": "4.0.553",
+    "@remotion/player": "4.0.553",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "remotion": "4.0.553",
-    "sherpa-onnx-node": "1.13.8"
+    "sherpa-onnx-node": "1.13.8",
+    "vite": "8.4.6"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

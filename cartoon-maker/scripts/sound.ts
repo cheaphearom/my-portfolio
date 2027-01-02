@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { FPS, MUSIC, type MusicName, type Sound, type Story, type Voice } from "../src/story.ts";
+import { FPS, MUSIC, type MusicName, type Sound, type Story, type Voice, voiceId } from "../src/story.ts";
 import { RATE, composeMusic } from "./music.ts";
 import { VOICE_RATE, loadVoice } from "./voice.ts";
 import { writeWav } from "./wav.ts";
@@ -71,13 +71,14 @@ export async function makeSound(root: string, name: string, story: Story, useVoi
     const recording = ["wav", "mp3", "m4a"]
       .map((ext) => join(root, "public", "recordings", name, `${i + 1}.${ext}`)).find(existsSync);
 
-    const source = recording ? readFileSync(recording) : `${line.text}|${look.voice}|${look.pitch}`;
+    const source = recording ? readFileSync(recording) : `${line.text}|${voiceId(look)}`;
     const id = createHash("sha256").update("v2").update(source).digest("hex").slice(0, 16);
     const file = `audio/${name}/${id}.wav`;
     const saved = join(root, "public", `audio/${name}/${id}.json`);
 
+    const by = recording ? undefined : voiceId(look);
     if (existsSync(saved)) { // unchanged since last time
-      sound.voices[line.key] = JSON.parse(readFileSync(saved, "utf8")) as Voice;
+      sound.voices[line.key] = { ...(JSON.parse(readFileSync(saved, "utf8")) as Voice), by };
       continue;
     }
     let samples: Float32Array;
@@ -100,7 +101,7 @@ export async function makeSound(root: string, name: string, story: Story, useVoi
     const voice: Voice = { file, seconds: samples.length / VOICE_RATE, mouth: mouthShape(samples) };
     writeWav(join(root, "public", file), samples, VOICE_RATE);
     writeFileSync(saved, JSON.stringify(voice));
-    sound.voices[line.key] = voice;
+    sound.voices[line.key] = { ...voice, by };
   }
   writeFileSync(join(audio, `${name}.json`), JSON.stringify(sound));
   return sound;

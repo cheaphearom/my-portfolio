@@ -32,7 +32,7 @@ const VOICE_TAIL = 14;
 export type VoiceName = (typeof VOICES)[number];
 export type MusicName = (typeof MUSIC)[number];
 /** One spoken line: its sound file and how open the mouth is on each frame. */
-export type Voice = { file: string; seconds: number; mouth: number[] };
+export type Voice = { file: string; seconds: number; mouth: number[]; by?: string };
 export type Sound = { music?: string; voices: Record<string, Voice> };
 
 export type Place = (typeof PLACES)[number];
@@ -73,6 +73,7 @@ export type Scene = {
   time: Time;
   frames: number;
   events: StoryEvent[];
+  starts: Record<number, number>; // line number in the text -> frame in this scene
 };
 
 export type Story = {
@@ -83,8 +84,12 @@ export type Story = {
 };
 
 export class StoryError extends Error {
+  readonly line: number;
+  readonly problem: string;
   constructor(line: number, message: string) {
     super(`Line ${line}: ${message}`);
+    this.line = line;
+    this.problem = message;
     this.name = "StoryError";
   }
 }
@@ -102,6 +107,9 @@ const DEFAULT_LOOK: Look = {
 
 const has = <T extends string>(list: readonly T[], v: string): v is T =>
   (list as readonly string[]).includes(v);
+
+/** Tells which voice settings a sound file was made with. */
+export const voiceId = (look: Look) => `${look.voice}|${look.pitch}`;
 
 export const speechFrames = (text: string) =>
   Math.round(Math.max(1.6, [...text].length / CHARS_PER_SECOND + 0.7) * FPS);
@@ -183,6 +191,7 @@ export function parseStory(source: string, sound?: Sound): Story {
         time: oneOf(TIMES, (m[2] ?? "day").toLowerCase(), "time of day"),
         frames: 0,
         events: [],
+        starts: { [lineNo]: 0 },
       };
       story.scenes.push(scene);
       clock = previousStart = SCENE_IN;
@@ -197,6 +206,7 @@ export function parseStory(source: string, sound?: Sound): Story {
     const together = line.startsWith("+");
     if (together) line = line.slice(1).trim();
     const start = together ? previousStart : clock;
+    scene.starts[lineNo] = start;
 
     const spend = (frames: number): Timed => {
       previousStart = start;
@@ -240,7 +250,9 @@ export function parseStory(source: string, sound?: Sound): Story {
       const count = (said.get(`${who}: ${m[3]}`) ?? 0) + 1;
       said.set(`${who}: ${m[3]}`, count);
       const key = `${who}: ${m[3]}${count > 1 ? ` #${count}` : ""}`;
-      const voice = sound?.voices[key];
+      const made = sound?.voices[key];
+      // A voice that was chosen differently since then is out of date.
+      const voice = made?.by && made.by !== voiceId(story.characters[who]) ? undefined : made;
       const time = spend(voice ? Math.max(36, VOICE_LEAD + voice.mouth.length + VOICE_TAIL) : speechFrames(m[3]));
       // People look at each other while talking. Pointing keeps its direction.
       let nearest: number | undefined;
@@ -314,7 +326,7 @@ export function parseStory(source: string, sound?: Sound): Story {
       props.set("kite", "held");
       events.push({ kind: "fly", prop: "kite", who, ...instant() });
     } else {
-      fail(`I don't understand "${line}". See the list of commands in README.md.`);
+      fail(`I don't understand "${line}". Use the buttons on the page, or a command from README.md.`);
     }
   });
 

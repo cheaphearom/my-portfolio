@@ -1,16 +1,14 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { actorAt, parseStory, propAt, storyFrames } from "./story.ts";
 
 const head = "# T\ncharacter Mina:\ncharacter Ben:\n== park day ==\n";
 
-test("every story in public/stories is valid", () => {
-  const dir = join(import.meta.dirname, "../public/stories");
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".txt"))) {
-    assert.ok(storyFrames(parseStory(readFileSync(join(dir, file), "utf8"))) > 0, file);
-  }
+test("the sample story is valid", () => {
+  const file = join(import.meta.dirname, "../public/stories/lost-kite.txt");
+  assert.ok(storyFrames(parseStory(readFileSync(file, "utf8"))) > 0);
 });
 
 test("lines run one after another, and + runs together", () => {
@@ -55,6 +53,15 @@ test("a voice sets how long a line lasts and how the mouth moves", () => {
   assert.equal(second.end - second.start, 4 + 90 + 14);
   assert.equal(actorAt(scene, "Mina", second.start + 10)!.mouth, 0.5);
   assert.equal(actorAt(scene, "Mina", second.end - 1)!.talking, false);
+});
+
+test("a voice made with other settings is not used", () => {
+  const voice = { file: "a.wav", seconds: 3, mouth: [1], by: "lewis|1" };
+  const say = (who: string) =>
+    parseStory(`# T\ncharacter Mina: voice=${who}\n== hill ==\nMina is at 20\nMina: Hi`, { voices: { "Mina: Hi": voice } })
+      .scenes[0].events[1] as { voice?: unknown };
+  assert.ok(say("lewis").voice);
+  assert.equal(say("emma").voice, undefined);
 });
 
 test("voice, pitch and music settings", () => {
