@@ -6,9 +6,11 @@ import { actorAt, parseStory, propAt, storyFrames } from "./story.ts";
 
 const head = "# T\ncharacter Mina:\ncharacter Ben:\n== park day ==\n";
 
-test("the sample story is valid", () => {
-  const file = join(import.meta.dirname, "../public/stories/lost-kite.txt");
-  assert.ok(storyFrames(parseStory(readFileSync(file, "utf8"))) > 0);
+test("the sample stories are valid", () => {
+  for (const name of ["lost-kite", "lost-kite-khmer"]) {
+    const file = join(import.meta.dirname, `../public/stories/${name}.txt`);
+    assert.ok(storyFrames(parseStory(readFileSync(file, "utf8"))) > 0);
+  }
 });
 
 test("lines run one after another, and + runs together", () => {

@@ -63,7 +63,7 @@ export async function loadVoice(root: string) {
   };
 }
 
-function resample(input: Float32Array, step: number): Float32Array {
+export function resample(input: Float32Array, step: number): Float32Array {
   const at = (i: number) => input[Math.max(0, Math.min(input.length - 1, i))];
   return Float32Array.from({ length: Math.floor(input.length / step) }, (_, n) => {
     const x = n * step;

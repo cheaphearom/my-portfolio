@@ -95,11 +95,22 @@ character Mina: voice=bella pitch=1.18
 
 `pitch` goes from 0.7 (deep) to 1.6 (high). About 1.2 sounds like a child. Add `--no-voice` to the command for no voices.
 
-**Use your own voice, or another language:** the built-in voices only speak English. Khmer writing
-works in titles, names and captions. Save recordings in
-`public/recordings/my-story/` as `1.mp3`, `2.mp3` and so on (`.wav` and `.m4a` also work). The number is the
-spoken line: `3.mp3` is the third time anyone talks. Lines without a recording use the built-in voice.
-If you add or remove a spoken line, renumber the recordings after it.
+### Khmer
+
+Write what someone says in Khmer, and the Khmer voice speaks it. See `lost-kite-khmer` for an example.
+Titles, names and captions work in Khmer too. Commands such as `enters from left` stay in English.
+
+- It needs Python 3.9 or newer from [python.org](https://www.python.org/downloads/). The voice is downloaded once (about 150 MB).
+- There is one Khmer voice, a woman. `pitch` still works, and characters with a man's voice sound deeper.
+- It is an early version: most words are right, but it can sound a little robotic.
+- **You must give credit.** The voice is CC BY-SA 4.0. The credit is added to the end of the video, and the page shows
+  a line to copy into the video description. The licence also asks that audio made with it keeps the same licence.
+
+### Your own recordings
+
+For your own voice, or another language, save recordings in `public/recordings/my-story/` as `1.mp3`, `2.mp3` and so on
+(`.wav` and `.m4a` also work). The number is the spoken line: `3.mp3` is the third time anyone talks. Lines without a
+recording use a built-in voice. If you add or remove a spoken line, renumber the recordings after it.
 
 ## Music
 
@@ -116,3 +127,6 @@ Video export uses [Remotion](https://remotion.dev/license), which is free for in
 The voices are [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), run with
 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Keep `sherpa-onnx-node` on version 1: version 2 removed the
 pronunciation that this voice file needs.
+
+The Khmer voice is [Bopha](https://huggingface.co/sethartykun/kh-tts-bopha) by Sethar TyKun (CC BY-SA 4.0), run with
+[kh-tts](https://github.com/SetharTyKun/kh-tts) (MIT).

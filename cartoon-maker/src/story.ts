@@ -33,7 +33,7 @@ export type VoiceName = (typeof VOICES)[number];
 export type MusicName = (typeof MUSIC)[number];
 /** One spoken line: its sound file and how open the mouth is on each frame. */
 export type Voice = { file: string; seconds: number; mouth: number[]; by?: string };
-export type Sound = { music?: string; voices: Record<string, Voice> };
+export type Sound = { music?: string; credit?: string; voices: Record<string, Voice> };
 
 export type Place = (typeof PLACES)[number];
 export type Time = (typeof TIMES)[number];

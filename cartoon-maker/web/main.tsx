@@ -206,7 +206,7 @@ const App: React.FC = () => {
           <div className="stage-in">
             <div className={`screen ${shape}`}>
               {story ? (
-                <Player ref={player} key={name} component={Cartoon} inputProps={{ storyName: name, story, music: musicFile || undefined }}
+                <Player ref={player} key={name} component={Cartoon} inputProps={{ storyName: name, story, music: musicFile || undefined, credit: sound?.credit }}
                   durationInFrames={storyFrames(story)} fps={FPS} compositionWidth={SHAPES[shape].w} compositionHeight={SHAPES[shape].h}
                   initialFrame={45} controls acknowledgeRemotionLicense style={{ width: "100%" }} />
               ) : <p>Your cartoon appears here when the story has a title and a scene.</p>}
@@ -252,6 +252,7 @@ const App: React.FC = () => {
                 ))}
               </ul>
             ) : null}
+            {sound?.credit ? <p className="credit">Put this in the video description, because the Khmer voice asks for credit: <span>{sound.credit}</span></p> : null}
           </div>
         </section>
       </main>

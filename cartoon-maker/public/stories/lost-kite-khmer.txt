@@ -1,0 +1,47 @@
+# ខ្លែងដែលបាត់
+music happy
+
+character មីណា: hair=ponytail haircolor=#5a2d1a skin=#f2b98d shirt=#ff5d73 bottom=skirt bottomcolor=#5b4bc4 voice=bella pitch=1.18
+character បេន: hair=curly haircolor=#1f1a24 skin=#a86b43 shirt=#ffc233 bottom=trousers bottomcolor=#2f6fb5 voice=michael pitch=1.25
+
+== park day ==
+kite at 78 high
+មីណា enters from left to 50
+មីណា is sad
+មីណា looks right
+មីណា (point): អូ! ខ្លែងរបស់ខ្ញុំជាប់នៅលើដើមឈើ!
+មីណា jumps
+មីណា jumps
+មីណា: វាខ្ពស់ពេកសម្រាប់ខ្ញុំ។
+បេន enters from left to 22
+បេន (wave): សួស្តីមីណា! តើអ្នកត្រូវការជំនួយទេ?
+មីណា: ចាស! ខ្ញុំយកខ្លែងមិនដល់ទេ។
+
+== park day ==
+kite at 78 high
+មីណា is at 30
+បេន is at 52
+បេន (happy): ខ្ញុំមានគំនិតមួយ។ តោះ អង្រួនដើមឈើ!
+បេន walks to 64
+បេន looks right
+tree shakes
++ បេន jumps
+kite falls
++ មីណា is surprised
+មីណា (cheer): បានហើយ!
+បេន walks to 71
+បេន takes kite
+បេន is happy
++ មីណា is happy
+បេន: នេះខ្លែងរបស់អ្នក មីណា។
+
+== hill sunset ==
+មីណា is at 32
+បេន is at 66
+មីណា is happy
+បេន is happy
+មីណា flies kite
+មីណា: អរគុណបេន! តោះ បង្ហោះខ្លែងជាមួយគ្នា។
+បេន (cheer): មើល! ខ្លែងហោះខ្ពស់ណាស់!
+មីណា (wave): មានមិត្តល្អ អ្វីៗក៏ងាយស្រួល!
+wait 1

@@ -2,7 +2,7 @@ import { Composition, registerRoot, staticFile, type CalculateMetadataFunction }
 import { Cartoon } from "./Cartoon.tsx";
 import { FPS, parseStory, storyFrames, type Sound, type Story } from "./story.ts";
 
-type Props = { storyName: string; story?: Story; music?: string };
+type Props = { storyName: string; story?: Story; music?: string; credit?: string };
 
 const load: CalculateMetadataFunction<Props> = async ({ props }) => {
   const file = `stories/${props.storyName}.txt`;
@@ -13,7 +13,7 @@ const load: CalculateMetadataFunction<Props> = async ({ props }) => {
   const isJson = list.ok && list.headers.get("content-type")?.includes("json");
   const sound = isJson ? ((await list.json()) as Sound) : undefined;
   const story = parseStory(await response.text(), sound);
-  return { durationInFrames: storyFrames(story), props: { ...props, story, music: sound?.music } };
+  return { durationInFrames: storyFrames(story), props: { ...props, story, music: sound?.music, credit: sound?.credit } };
 };
 
 const common = {

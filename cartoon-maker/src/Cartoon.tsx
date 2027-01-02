@@ -20,7 +20,7 @@ const DARK = "#1d1533";
 /** Khmer stacks letters above and below the line, so it needs more room. */
 const isKhmer = (text: string) => /\p{Script=Khmer}/u.test(text);
 
-export const Cartoon: React.FC<{ storyName: string; story?: Story; music?: string }> = ({ story, music }) => {
+export const Cartoon: React.FC<{ storyName: string; story?: Story; music?: string; credit?: string }> = ({ story, music, credit }) => {
   const [handle] = useState(() => delayRender("Loading font"));
   useEffect(() => {
     Promise.all([document.fonts.load(`600 40px "Baloo 2"`), document.fonts.load(`800 40px "Baloo 2"`),
@@ -43,7 +43,7 @@ export const Cartoon: React.FC<{ storyName: string; story?: Story; music?: strin
           </Sequence>
         );
       })}
-      <Sequence from={from} durationInFrames={END_FRAMES}><Card text="The End" story={story} /></Sequence>
+      <Sequence from={from} durationInFrames={END_FRAMES}><Card text={isKhmer(story.title) ? "ចប់" : "The End"} story={story} credit={credit} /></Sequence>
     </AbsoluteFill>
   );
 };
@@ -170,7 +170,7 @@ const Caption: React.FC<{ name: string; color: string; text: string; age: number
   );
 };
 
-const Card: React.FC<{ text: string; story: Story }> = ({ text, story }) => {
+const Card: React.FC<{ text: string; story: Story; credit?: string }> = ({ text, story, credit }) => {
   const frame = useCurrentFrame();
   const { width, height, fps, durationInFrames } = useVideoConfig();
   const pop = spring({ frame, fps, config: { damping: 11 } });
@@ -195,6 +195,9 @@ const Card: React.FC<{ text: string; story: Story }> = ({ text, story }) => {
       <div style={{ position: "absolute", top: height * (height > width ? 0.22 : 0.1), left: "6%", right: "6%", textAlign: "center", fontWeight: 800, fontSize: isKhmer(text) ? 120 : 150, lineHeight: isKhmer(text) ? 1.5 : 1, color: "#fff", WebkitTextStroke: `26px ${DARK}`, paintOrder: "stroke fill", transform: `scale(${pop})`, textWrap: "balance" }}>
         {text}
       </div>
+      {credit ? (
+        <div style={{ position: "absolute", bottom: height * 0.02, left: "8%", right: "8%", textAlign: "center", fontWeight: 600, fontSize: 26, lineHeight: 1.2, color: DARK, textWrap: "balance" }}>{credit}</div>
+      ) : null}
     </AbsoluteFill>
   );
 };

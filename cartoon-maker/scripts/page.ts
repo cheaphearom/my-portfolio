@@ -31,7 +31,7 @@ function startJob(story: string, what: string) {
     for (const line of text.split(/[\r\n]+/)) {
       let m: RegExpMatchArray | null;
       const step = (n: string, of: string) => Number(n) / Number(of);
-      if (/^Downloading the voices/.test(line)) current.message = "Downloading the voices, only this first time";
+      if ((m = line.match(/^Downloading the (voices|Khmer voice)/))) current.message = `Downloading the ${m[1]}, only this first time`;
       else if ((m = line.match(/^Voice (\d+)\/(\d+)/))) {
         current.message = `Recording line ${m[1]} of ${m[2]}`;
         if (what === "sound") current.progress = step(m[1], m[2]);

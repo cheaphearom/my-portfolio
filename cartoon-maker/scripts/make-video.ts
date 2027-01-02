@@ -41,6 +41,7 @@ try {
   const sound = await makeSound(root, name, story!, useVoices);
   const seconds = Math.round(storyFrames(parseStory(source, sound)) / FPS);
   console.log(`The sound is ready. "${name}" is ${seconds} seconds long.`);
+  if (sound.credit) console.log(`Put this in the video description: ${sound.credit}`);
 } catch (error) {
   stop(`The sound could not be made. ${(error as Error).message}\nTo make the video without voices, add --no-voice.`);
 }

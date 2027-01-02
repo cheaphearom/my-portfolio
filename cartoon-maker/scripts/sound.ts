@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { FPS, MUSIC, type MusicName, type Sound, type Story, type Voice, voiceId } from "../src/story.ts";
+import { KHMER_CREDIT, isKhmer, loadKhmerVoice } from "./khmer.ts";
 import { RATE, composeMusic } from "./music.ts";
 import { VOICE_RATE, loadVoice } from "./voice.ts";
 import { writeWav } from "./wav.ts";
@@ -65,18 +66,21 @@ export async function makeSound(root: string, name: string, story: Story, useVoi
 
   const lines = story.scenes.flatMap((s) => s.events).filter((e) => e.kind === "say");
   let speak: Awaited<ReturnType<typeof loadVoice>> | undefined;
+  let speakKhmer: ReturnType<typeof loadKhmerVoice> | undefined;
   for (const [i, line] of lines.entries()) {
     const look = story.characters[line.who];
     const label = `Voice ${i + 1}/${lines.length} ${line.who}: ${line.text}`;
     const recording = ["wav", "mp3", "m4a"]
       .map((ext) => join(root, "public", "recordings", name, `${i + 1}.${ext}`)).find(existsSync);
 
-    const source = recording ? readFileSync(recording) : `${line.text}|${voiceId(look)}`;
+    const khmer = !recording && isKhmer(line.text);
+    const source = recording ? readFileSync(recording) : `${khmer ? "km|" : ""}${line.text}|${voiceId(look)}`;
     const id = createHash("sha256").update("v2").update(source).digest("hex").slice(0, 16);
     const file = `audio/${name}/${id}.wav`;
     const saved = join(root, "public", `audio/${name}/${id}.json`);
 
     const by = recording ? undefined : voiceId(look);
+    if (khmer && (useVoices || existsSync(saved))) sound.credit = KHMER_CREDIT;
     if (existsSync(saved)) { // unchanged since last time
       sound.voices[line.key] = { ...(JSON.parse(readFileSync(saved, "utf8")) as Voice), by };
       continue;
@@ -87,14 +91,14 @@ export async function makeSound(root: string, name: string, story: Story, useVoi
       samples = readRecording(root, recording);
     } else {
       if (!useVoices) continue;
-      if (/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(line.text)) {
-        console.warn(`${label}\n  No voice: the built-in voices only speak English. You can add your own recording.`);
+      if (!khmer && /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(line.text)) {
+        console.warn(`${label}\n  No voice: the built-in voices speak English and Khmer. You can add your own recording.`);
         continue;
       }
       if (!/[\p{L}\p{N}]/u.test(line.text)) continue;
       console.log(label);
-      speak ??= await loadVoice(root);
-      samples = speak(line.text, look);
+      if (khmer) samples = (speakKhmer ??= loadKhmerVoice(root))(line.text, look);
+      else samples = (speak ??= await loadVoice(root))(line.text, look);
     }
     samples = tidy(samples);
     if (!samples.length) { console.warn("  This line has no sound."); continue; }

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MUSIC } from "../src/story.ts";
+import { MUSIC, parseStory } from "../src/story.ts";
+import { isKhmer, khmerPitch } from "./khmer.ts";
 import { composeMusic } from "./music.ts";
 import { mouthShape, tidy } from "./sound.ts";
 
@@ -24,4 +25,10 @@ test("silence is trimmed and the mouth follows the sound", () => {
   assert.ok(Math.abs(cut.length / 48000 - 1.1) < 0.02);
   const mouth = mouthShape(cut);
   assert.ok(mouth[8] > 0.9 && mouth[25] < 0.4);
+});
+
+test("Khmer lines are recognised, and men get a deeper voice", () => {
+  assert.ok(isKhmer("សួស្តី Mina") && !isKhmer("Hello"));
+  const look = parseStory("# T\ncharacter A: voice=bella\n== hill ==").characters.A;
+  assert.ok(khmerPitch({ ...look, voice: "michael" }) < khmerPitch(look));
 });

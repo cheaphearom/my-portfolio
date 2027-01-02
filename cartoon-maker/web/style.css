@@ -89,6 +89,8 @@ progress::-moz-progress-bar { background: var(--sun); }
 .videos li { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .videos a { color: var(--sun); font-weight: 600; text-underline-offset: 4px; }
 .videos span { color: #cfc8e4; }
+.credit { color: #cfc8e4; }
+.credit span { color: #fff; user-select: all; }
 .stage :focus-visible { outline-color: #fff; }
 
 dialog { width: min(440px, 92vw); border: 3px solid var(--ink); border-radius: 18px; padding: 24px; color: inherit; }
