@@ -6,7 +6,7 @@
   "scripts": {
     "preview": "remotion studio src/index.tsx",
     "video": "node scripts/make-video.ts",
-    "test": "node --test src/*.test.ts",
+    "test": "node --test src/*.test.ts scripts/*.test.ts",
     "typecheck": "tsc"
   },
   "engines": {
@@ -17,7 +17,8 @@
     "@remotion/cli": "4.0.553",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "remotion": "4.0.553"
+    "remotion": "4.0.553",
+    "sherpa-onnx-node": "1.13.8"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

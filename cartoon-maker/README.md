@@ -12,7 +12,8 @@ npm install
 npm run video -- lost-kite
 ```
 
-The videos are saved in `cartoon-maker/out/`. The first run also downloads a small browser that draws the frames.
+The videos are saved in `cartoon-maker/out/`. The first run also downloads a small browser that draws the frames, and the voices (about 100 MB).
+After that, everything runs on your computer and costs nothing.
 Add `landscape` or `vertical` at the end to make only one shape.
 
 To watch a story while you change it:
@@ -20,6 +21,8 @@ To watch a story while you change it:
 ```bash
 npm run preview
 ```
+
+After changing what someone says, update the sound for the preview with `npm run video -- lost-kite sound`.
 
 To preview another story, change `storyName` in the panel on the right.
 
@@ -30,6 +33,7 @@ If there is a mistake, you are told which line it is on.
 
 ```
 # My Story
+music happy
 
 character Mina: hair=ponytail haircolor=#5a2d1a skin=#f2b98d shirt=#ff5d73 bottom=skirt bottomcolor=#5b4bc4
 character Ben: hair=curly shirt=#ffc233
@@ -66,10 +70,40 @@ Positions go from 0 (left edge) to 100 (right edge). Stay between 15 and 85 so v
 Character settings: `hair` is `short`, `ponytail`, `curly` or `bun`; `bottom` is `trousers` or `skirt`.
 Colours look like `#ff5d73`.
 
-## Not included yet
+## Voices
 
-Videos have no voice, music or sound effects. You can add them in YouTube, Facebook, CapCut or Canva.
+Characters get different voices by themselves. To choose, add `voice` and `pitch` to the character:
+
+```
+character Mina: voice=bella pitch=1.18
+```
+
+| Voices | Sound |
+|---|---|
+| `bella`, `nicole`, `sarah`, `sky` | American, female |
+| `adam`, `michael` | American, male |
+| `emma`, `isabella` | British, female |
+| `george`, `lewis` | British, male |
+
+`pitch` goes from 0.7 (deep) to 1.6 (high). About 1.2 sounds like a child. Add `--no-voice` to the command for no voices.
+
+**Use your own voice, or another language:** the built-in voices only speak English. Save recordings in
+`public/recordings/my-story/` as `1.mp3`, `2.mp3` and so on (`.wav` and `.m4a` also work). The number is the
+spoken line: `3.mp3` is the third time anyone talks. Lines without a recording use the built-in voice.
+If you add or remove a spoken line, renumber the recordings after it.
+
+## Music
+
+Put `music happy`, `music calm`, `music silly` or `music none` under the title. The built-in music is original and
+made by code, and it gets quieter while someone talks.
+
+For your own music, put the file in `public/music/` and write its name, for example `music song.mp3`.
+Only use music that you are allowed to publish.
 
 ## License note
 
 Video export uses [Remotion](https://remotion.dev/license), which is free for individuals and small teams. Larger companies need a paid license.
+
+The voices are [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), run with
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Keep `sherpa-onnx-node` on version 1: version 2 removed the
+pronunciation that this voice file needs.

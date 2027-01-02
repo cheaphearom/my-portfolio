@@ -1,7 +1,8 @@
 # The Lost Kite
+music happy
 
-character Mina: hair=ponytail haircolor=#5a2d1a skin=#f2b98d shirt=#ff5d73 bottom=skirt bottomcolor=#5b4bc4
-character Ben: hair=curly haircolor=#1f1a24 skin=#a86b43 shirt=#ffc233 bottom=trousers bottomcolor=#2f6fb5
+character Mina: hair=ponytail haircolor=#5a2d1a skin=#f2b98d shirt=#ff5d73 bottom=skirt bottomcolor=#5b4bc4 voice=bella pitch=1.18
+character Ben: hair=curly haircolor=#1f1a24 skin=#a86b43 shirt=#ffc233 bottom=trousers bottomcolor=#2f6fb5 voice=michael pitch=1.25
 
 == park day ==
 kite at 78 high

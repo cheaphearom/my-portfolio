@@ -1,15 +1,19 @@
 import { Composition, registerRoot, staticFile, type CalculateMetadataFunction } from "remotion";
 import { Cartoon } from "./Cartoon.tsx";
-import { FPS, parseStory, storyFrames, type Story } from "./story.ts";
+import { FPS, parseStory, storyFrames, type Sound, type Story } from "./story.ts";
 
-type Props = { storyName: string; story?: Story };
+type Props = { storyName: string; story?: Story; music?: string };
 
 const load: CalculateMetadataFunction<Props> = async ({ props }) => {
   const file = `stories/${props.storyName}.txt`;
   const response = await fetch(staticFile(file));
   if (!response.ok) throw new Error(`Could not find public/${file}`);
-  const story = parseStory(await response.text());
-  return { durationInFrames: storyFrames(story), props: { ...props, story } };
+  // Made by "npm run video". Without it the cartoon still plays, silently.
+  const list = await fetch(staticFile(`audio/${props.storyName}.json`));
+  const isJson = list.ok && list.headers.get("content-type")?.includes("json");
+  const sound = isJson ? ((await list.json()) as Sound) : undefined;
+  const story = parseStory(await response.text(), sound);
+  return { durationInFrames: storyFrames(story), props: { ...props, story, music: sound?.music } };
 };
 
 const common = {

@@ -46,6 +46,26 @@ test("an object falls and can then change hands", () => {
   assert.equal(actorAt(scene, "Mina", last)!.holding, "kite");
 });
 
+test("a voice sets how long a line lasts and how the mouth moves", () => {
+  const body = `${head}Mina is at 20\nMina: Hi\nMina: Hi`;
+  const voice = { file: "a.wav", seconds: 3, mouth: Array.from({ length: 90 }, () => 0.5) };
+  const scene = parseStory(body, { voices: { "Mina: Hi #2": voice } }).scenes[0];
+  const [, first, second] = scene.events;
+  assert.equal(first.end - first.start, 48); // no voice: timed by reading speed
+  assert.equal(second.end - second.start, 4 + 90 + 14);
+  assert.equal(actorAt(scene, "Mina", second.start + 10)!.mouth, 0.5);
+  assert.equal(actorAt(scene, "Mina", second.end - 1)!.talking, false);
+});
+
+test("voice, pitch and music settings", () => {
+  const story = parseStory("# T\nmusic calm\ncharacter A: voice=george pitch=1.2\ncharacter B:\n== hill ==");
+  assert.equal(story.music, "calm");
+  assert.equal(story.characters.A.voice, "george");
+  assert.notEqual(story.characters.B.voice, "george");
+  assert.throws(() => parseStory("# T\nmusic ../x.mp3"), /not known music/);
+  assert.throws(() => parseStory("# T\ncharacter A: pitch=9"), /pitch must be/);
+});
+
 test("mistakes name the line and the problem", () => {
   const bad = (body: string, pattern: RegExp) => assert.throws(() => parseStory(head + body), pattern);
   bad("Zoe: Hi", /Line 5: I don't know "Zoe"/);

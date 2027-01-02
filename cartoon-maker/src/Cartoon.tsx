@@ -1,22 +1,22 @@
 import "@fontsource/baloo-2/600.css";
 import "@fontsource/baloo-2/800.css";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
-  AbsoluteFill, Easing, Sequence, continueRender, delayRender, interpolate, spring,
+  AbsoluteFill, Easing, Html5Audio, Sequence, continueRender, delayRender, interpolate, spring, staticFile,
   useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { Background } from "./Background.tsx";
 import { Character, KITE_HAND } from "./Character.tsx";
 import { Prop } from "./Prop.tsx";
 import {
-  END_FRAMES, PROPS, TITLE_FRAMES, actorAt, propAt,
+  END_FRAMES, PROPS, TITLE_FRAMES, VOICE_LEAD, actorAt, propAt, storyFrames,
   type Look, type Scene, type Story,
 } from "./story.ts";
 
 const FONT = '"Baloo 2", "Noto Sans", "Segoe UI", system-ui, sans-serif';
 const DARK = "#1d1533";
 
-export const Cartoon: React.FC<{ storyName: string; story?: Story }> = ({ story }) => {
+export const Cartoon: React.FC<{ storyName: string; story?: Story; music?: string }> = ({ story, music }) => {
   const [handle] = useState(() => delayRender("Loading font"));
   useEffect(() => {
     Promise.all([document.fonts.load(`600 40px "Baloo 2"`), document.fonts.load(`800 40px "Baloo 2"`)])
@@ -27,6 +27,7 @@ export const Cartoon: React.FC<{ storyName: string; story?: Story }> = ({ story 
   let from = TITLE_FRAMES;
   return (
     <AbsoluteFill style={{ backgroundColor: DARK, fontFamily: FONT }}>
+      {music ? <Music file={music} story={story} /> : null}
       <Sequence durationInFrames={TITLE_FRAMES}><Card text={story.title} story={story} /></Sequence>
       {story.scenes.map((scene, i) => {
         const at = from;
@@ -39,6 +40,33 @@ export const Cartoon: React.FC<{ storyName: string; story?: Story }> = ({ story 
       })}
       <Sequence from={from} durationInFrames={END_FRAMES}><Card text="The End" story={story} /></Sequence>
     </AbsoluteFill>
+  );
+};
+
+const MUSIC_ALONE = 0.62;
+const MUSIC_UNDER_VOICE = 0.15;
+
+/** Plays through the whole video, and gets quieter while someone talks. */
+const Music: React.FC<{ file: string; story: Story }> = ({ file, story }) => {
+  const total = storyFrames(story);
+  const talking = useMemo(() => {
+    let from = TITLE_FRAMES;
+    return story.scenes.flatMap((scene) => {
+      const at = from;
+      from += scene.frames;
+      return scene.events.flatMap((e) => (e.kind === "say" && e.voice ? [[at + e.start, at + e.end]] : []));
+    });
+  }, [story]);
+  return (
+    <Html5Audio
+      src={staticFile(file)} loop loopVolumeCurveBehavior="extend"
+      volume={(f) => {
+        const distance = Math.min(99, ...talking.map(([a, b]) => Math.max(a - f, f - b, 0)));
+        const level = interpolate(distance, [0, 12], [MUSIC_UNDER_VOICE, MUSIC_ALONE], { extrapolateRight: "clamp" });
+        const edges = interpolate(f, [0, 10, total - 50, total - 1], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        return level * edges;
+      }}
+    />
   );
 };
 
@@ -93,6 +121,13 @@ const SceneView: React.FC<{ scene: Scene; characters: Record<string, Look> }> = 
           <rect width={width} height={height} fill={scene.time === "night" ? "#1a1f5c" : "#ff7a3c"} opacity={scene.time === "night" ? 0.3 : 0.12} />
         ) : null}
       </svg>
+      {scene.events.map((e, i) =>
+        e.kind === "say" && e.voice ? (
+          <Sequence key={i} from={e.start + VOICE_LEAD} durationInFrames={e.voice.mouth.length} layout="none">
+            <Html5Audio src={staticFile(e.voice.file)} />
+          </Sequence>
+        ) : null,
+      )}
       {speech?.kind === "say" ? (
         <Caption name={speech.who} color={characters[speech.who].shirt} text={speech.text}
           age={frame - speech.start} tall={tall} top={ground + (tall ? 50 : 34)} />

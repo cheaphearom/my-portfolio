@@ -19,6 +19,22 @@ export const HAIRS = ["short", "ponytail", "curly", "bun"] as const;
 export const BOTTOMS = ["trousers", "skirt"] as const;
 export const PROPS = ["kite", "ball"] as const;
 
+// In the order the voice model stores them.
+export const VOICES = [
+  "bella", "nicole", "sarah", "sky", "adam", "michael", "emma", "isabella", "george", "lewis",
+] as const;
+export const MUSIC = ["happy", "calm", "silly"] as const;
+/** Used in turn for characters that don't choose a voice. */
+const DEFAULT_VOICES: VoiceName[] = ["bella", "michael", "emma", "george", "sarah", "adam", "isabella", "lewis", "sky"];
+export const VOICE_LEAD = 4; // frames between the caption and the voice
+const VOICE_TAIL = 14;
+
+export type VoiceName = (typeof VOICES)[number];
+export type MusicName = (typeof MUSIC)[number];
+/** One spoken line: its sound file and how open the mouth is on each frame. */
+export type Voice = { file: string; seconds: number; mouth: number[] };
+export type Sound = { music?: string; voices: Record<string, Voice> };
+
 export type Place = (typeof PLACES)[number];
 export type Time = (typeof TIMES)[number];
 export type Mood = (typeof MOODS)[number];
@@ -33,13 +49,15 @@ export type Look = {
   shirt: string;
   bottom: (typeof BOTTOMS)[number];
   bottomcolor: string;
+  voice: VoiceName;
+  pitch: number;
 };
 
 type Timed = { start: number; end: number };
 export type StoryEvent = Timed &
   (
     | { kind: "move"; who: string; from: number; to: number }
-    | { kind: "say"; who: string; text: string; pose?: Pose; mood?: Mood }
+    | { kind: "say"; who: string; text: string; key: string; pose?: Pose; mood?: Mood; voice?: Voice }
     | { kind: "jump"; who: string }
     | { kind: "mood"; who: string; mood: Mood }
     | { kind: "face"; who: string; dir: Dir }
@@ -59,6 +77,7 @@ export type Scene = {
 
 export type Story = {
   title: string;
+  music: string; // a name from MUSIC, "none", or a file in public/music
   characters: Record<string, Look>;
   scenes: Scene[];
 };
@@ -77,6 +96,8 @@ const DEFAULT_LOOK: Look = {
   shirt: "#3fb68b",
   bottom: "trousers",
   bottomcolor: "#2f4a7a",
+  voice: "bella",
+  pitch: 1,
 };
 
 const has = <T extends string>(list: readonly T[], v: string): v is T =>
@@ -88,8 +109,10 @@ export const speechFrames = (text: string) =>
 export const storyFrames = (story: Story) =>
   TITLE_FRAMES + story.scenes.reduce((n, s) => n + s.frames, 0) + END_FRAMES;
 
-export function parseStory(source: string): Story {
-  const story: Story = { title: "", characters: {}, scenes: [] };
+/** Give it the finished sound to make every line last as long as its voice. */
+export function parseStory(source: string, sound?: Sound): Story {
+  const said = new Map<string, number>();
+  const story: Story = { title: "", music: "happy", characters: {}, scenes: [] };
   const names = new Map<string, string>(); // lower case -> as written
 
   let scene: Scene | undefined;
@@ -120,18 +143,30 @@ export function parseStory(source: string): Story {
       return;
     }
 
+    if ((m = line.match(/^music\s+(\S+)$/i))) {
+      const music = has(MUSIC, m[1].toLowerCase()) || /^none$/i.test(m[1]) ? m[1].toLowerCase() : m[1];
+      if (music === m[1] && !has(MUSIC, music) && music !== "none" && !/^[\w-]+\.(mp3|wav|m4a)$/i.test(music))
+        fail(`"${music}" is not known music. Use: ${MUSIC.join(", ")}, none, or a file name like song.mp3.`);
+      story.music = music;
+      return;
+    }
+
     if ((m = line.match(/^character\s+([^:]+?)\s*(?::\s*(.*))?$/i))) {
       const name = m[1];
       if (/\s/.test(name)) fail(`Character names must be one word, but got "${name}".`);
-      if (has(PROPS, name.toLowerCase()) || name.toLowerCase() === "tree")
-        fail(`"${name}" is already the name of an object. Choose another name.`);
+      if (has(PROPS, name.toLowerCase()) || ["tree", "music"].includes(name.toLowerCase()))
+        fail(`"${name}" already means something else in stories. Choose another name.`);
       if (names.has(name.toLowerCase())) fail(`There are two characters called "${name}".`);
-      const look: Look = { ...DEFAULT_LOOK };
+      const look: Look = { ...DEFAULT_LOOK, voice: DEFAULT_VOICES[names.size % DEFAULT_VOICES.length] };
       for (const part of (m[2] ?? "").split(/\s+/).filter(Boolean)) {
         const [key, value = ""] = part.toLowerCase().split("=");
         if (key === "hair") look.hair = oneOf(HAIRS, value, "hair style");
         else if (key === "bottom") look.bottom = oneOf(BOTTOMS, value, "bottom");
-        else if (key === "haircolor" || key === "skin" || key === "shirt" || key === "bottomcolor") {
+        else if (key === "voice") look.voice = oneOf(VOICES, value, "voice");
+        else if (key === "pitch") {
+          look.pitch = Number(value);
+          if (!(look.pitch >= 0.7 && look.pitch <= 1.6)) fail("pitch must be a number from 0.7 (deep) to 1.6 (high).");
+        } else if (key === "haircolor" || key === "skin" || key === "shirt" || key === "bottomcolor") {
           if (!/^#[0-9a-f]{6}$/.test(value)) fail(`${key} must be a colour like #ff5d73.`);
           look[key] = value;
         } else fail(`I don't know the setting "${key}".`);
@@ -202,7 +237,11 @@ export function parseStory(source: string): Story {
         if (has(POSES, word)) pose = word;
         else mood = oneOf(MOODS, word, `pose (${POSES.join(", ")}) or mood`);
       }
-      const time = spend(speechFrames(m[3]));
+      const count = (said.get(`${who}: ${m[3]}`) ?? 0) + 1;
+      said.set(`${who}: ${m[3]}`, count);
+      const key = `${who}: ${m[3]}${count > 1 ? ` #${count}` : ""}`;
+      const voice = sound?.voices[key];
+      const time = spend(voice ? Math.max(36, VOICE_LEAD + voice.mouth.length + VOICE_TAIL) : speechFrames(m[3]));
       // People look at each other while talking. Pointing keeps its direction.
       let nearest: number | undefined;
       for (const [other, ox] of positions) {
@@ -212,7 +251,7 @@ export function parseStory(source: string): Story {
       }
       if (nearest !== undefined && pose !== "point")
         events.push({ kind: "face", who, dir: nearest > x ? 1 : -1, start, end: start });
-      events.push({ kind: "say", who, text: m[3], pose, mood, ...time });
+      events.push({ kind: "say", who, text: m[3], key, pose, mood, voice, ...time });
       return;
     }
 
@@ -293,6 +332,7 @@ export type ActorState = {
   jump: number; // 0 on the ground, 1 at the top
   pose?: Pose;
   talking: boolean;
+  mouth?: number; // 0 closed, 1 open; only when there is a voice
   holding?: PropName;
   flying: boolean;
 };
@@ -330,7 +370,9 @@ export function actorAt(scene: Scene, who: string, frame: number): ActorState | 
     else if (e.kind === "say" && active) {
       s.pose = e.pose;
       lineMood = e.mood;
-      s.talking = frame < e.end - 14; // close the mouth before the caption goes
+      s.mouth = e.voice?.mouth[frame - e.start - VOICE_LEAD];
+      // Without a voice, close the mouth shortly before the caption goes.
+      s.talking = e.voice ? s.mouth !== undefined : frame < e.end - 14;
     }
   }
   return x === undefined ? undefined : { ...s, x, mood: lineMood ?? s.mood };

@@ -10,7 +10,7 @@ const line = { stroke: INK, strokeWidth: 5, strokeLinecap: "round", strokeLinejo
 export const Character: React.FC<{ look: Look; state: ActorState; frame: number; seed: string }> = ({
   look, state, frame, seed,
 }) => {
-  const { walking, jump, mood, pose, talking, holding, flying } = state;
+  const { walking, jump, mood, pose, talking, mouth, holding, flying } = state;
   const step = Math.sin(frame * 0.42);
   const breathe = Math.sin(frame * 0.09 + random(seed) * 6);
   const bob = walking ? -Math.abs(step) * 7 : breathe * 1.6;
@@ -46,7 +46,7 @@ export const Character: React.FC<{ look: Look; state: ActorState; frame: number;
             <circle cx={-76} cy={-286} r={14} fill={look.skin} {...line} />
             <ellipse cx={0} cy={-292} rx={80} ry={76} fill={look.skin} {...line} />
             <HairFront look={look} />
-            <Face mood={mood} talking={talking} frame={frame} seed={seed} />
+            <Face mood={mood} talking={talking} level={mouth} frame={frame} seed={seed} />
           </g>
           <Arm x={42} angle={front} look={look}>
             {holding && !flying ? (
@@ -138,13 +138,13 @@ const BROWS: Record<Mood, [string, string]> = {
   surprised: ["M-22 -334 Q-8 -345 4 -336", "M38 -336 Q50 -345 62 -334"],
 };
 
-const Face: React.FC<{ mood: Mood; talking: boolean; frame: number; seed: string }> = ({
-  mood, talking, frame, seed,
+const Face: React.FC<{ mood: Mood; talking: boolean; level?: number; frame: number; seed: string }> = ({
+  mood, talking, level, frame, seed,
 }) => {
   const cycle = (frame + Math.floor(random(`${seed}-blink`) * 90)) % 96;
   const open = cycle < 5 ? [0.5, 0.08, 0.08, 0.4, 0.8][cycle] : 1;
   const big = mood === "surprised" ? 1.15 : 1;
-  const mouth = talking ? 4 + random(`${seed}-${Math.floor(frame / 3)}`) * 14 : 0;
+  const mouth = talking ? 2.5 + (level ?? random(`${seed}-${Math.floor(frame / 3)}`)) * 15 : 0;
   return (
     <g>
       <ellipse cx={-22} cy={-262} rx={13} ry={8} fill="#ff6b6b" opacity={0.35} />
