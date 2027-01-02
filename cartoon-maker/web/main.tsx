@@ -1,4 +1,5 @@
 import "@fontsource/baloo-2/500.css";
+import "@fontsource/kantumruy-pro/khmer-500.css";
 import "@fontsource/baloo-2/600.css";
 import "@fontsource/baloo-2/800.css";
 import "./style.css";

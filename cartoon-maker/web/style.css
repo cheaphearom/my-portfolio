@@ -1,6 +1,6 @@
 :root {
   --ink: #1d1533; --sky: #c9ecfb; --grass: #83cf5a; --sun: #ffc233; --paper: #fff; --wrong: #c4213c; --soft: #5d5575;
-  font: 500 17px/1.45 "Baloo 2", "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  font: 500 17px/1.45 "Baloo 2", "Kantumruy Pro", "Noto Sans", "Segoe UI", system-ui, sans-serif;
   color: var(--ink); background: var(--paper);
 }
 * { box-sizing: border-box; }

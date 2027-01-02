@@ -1,5 +1,7 @@
 import "@fontsource/baloo-2/600.css";
 import "@fontsource/baloo-2/800.css";
+import "@fontsource/kantumruy-pro/khmer-600.css";
+import "@fontsource/kantumruy-pro/khmer-700.css";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   AbsoluteFill, Easing, Html5Audio, Sequence, continueRender, delayRender, interpolate, spring, staticFile,
@@ -13,13 +15,16 @@ import {
   type Look, type Scene, type Story,
 } from "./story.ts";
 
-const FONT = '"Baloo 2", "Noto Sans", "Segoe UI", system-ui, sans-serif';
+const FONT = '"Baloo 2", "Kantumruy Pro", "Noto Sans", "Segoe UI", system-ui, sans-serif';
 const DARK = "#1d1533";
+/** Khmer stacks letters above and below the line, so it needs more room. */
+const isKhmer = (text: string) => /\p{Script=Khmer}/u.test(text);
 
 export const Cartoon: React.FC<{ storyName: string; story?: Story; music?: string }> = ({ story, music }) => {
   const [handle] = useState(() => delayRender("Loading font"));
   useEffect(() => {
-    Promise.all([document.fonts.load(`600 40px "Baloo 2"`), document.fonts.load(`800 40px "Baloo 2"`)])
+    Promise.all([document.fonts.load(`600 40px "Baloo 2"`), document.fonts.load(`800 40px "Baloo 2"`),
+      document.fonts.load(`600 40px "Kantumruy Pro"`, "\u1780"), document.fonts.load(`700 40px "Kantumruy Pro"`, "\u1780")])
       .finally(() => continueRender(handle));
   }, [handle]);
 
@@ -157,7 +162,7 @@ const Caption: React.FC<{ name: string; color: string; text: string; age: number
   const pop = spring({ frame: age, fps, config: { damping: 15, stiffness: 220 } });
   return (
     <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `scale(${0.85 + pop * 0.15})`, opacity: Math.min(1, age / 4) }}>
-      <div style={{ position: "relative", maxWidth: tall ? "86%" : "76%", background: "#fff", border: `6px solid ${DARK}`, borderRadius: 30, padding: "26px 42px 16px", textAlign: "center", fontWeight: 600, fontSize: tall ? 54 : 50, lineHeight: 1.15, color: DARK, textWrap: "balance" }}>
+      <div style={{ position: "relative", maxWidth: tall ? "86%" : "76%", background: "#fff", border: `6px solid ${DARK}`, borderRadius: 30, padding: "26px 42px 16px", textAlign: "center", fontWeight: 600, fontSize: tall ? 54 : 50, lineHeight: isKhmer(text) ? 1.5 : 1.15, color: DARK, textWrap: "balance" }}>
         <span style={{ position: "absolute", top: -32, left: 32, background: color, border: `5px solid ${DARK}`, borderRadius: 18, padding: "2px 20px 0", fontSize: 32, fontWeight: 800 }}>{name}</span>
         {text}
       </div>
@@ -187,7 +192,7 @@ const Card: React.FC<{ text: string; story: Story }> = ({ text, story }) => {
           </g>
         ))}
       </svg>
-      <div style={{ position: "absolute", top: height * (height > width ? 0.22 : 0.1), left: "6%", right: "6%", textAlign: "center", fontWeight: 800, fontSize: 150, lineHeight: 1, color: "#fff", WebkitTextStroke: `26px ${DARK}`, paintOrder: "stroke fill", transform: `scale(${pop})`, textWrap: "balance" }}>
+      <div style={{ position: "absolute", top: height * (height > width ? 0.22 : 0.1), left: "6%", right: "6%", textAlign: "center", fontWeight: 800, fontSize: isKhmer(text) ? 120 : 150, lineHeight: isKhmer(text) ? 1.5 : 1, color: "#fff", WebkitTextStroke: `26px ${DARK}`, paintOrder: "stroke fill", transform: `scale(${pop})`, textWrap: "balance" }}>
         {text}
       </div>
     </AbsoluteFill>

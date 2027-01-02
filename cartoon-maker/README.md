@@ -95,7 +95,8 @@ character Mina: voice=bella pitch=1.18
 
 `pitch` goes from 0.7 (deep) to 1.6 (high). About 1.2 sounds like a child. Add `--no-voice` to the command for no voices.
 
-**Use your own voice, or another language:** the built-in voices only speak English. Save recordings in
+**Use your own voice, or another language:** the built-in voices only speak English. Khmer writing
+works in titles, names and captions. Save recordings in
 `public/recordings/my-story/` as `1.mp3`, `2.mp3` and so on (`.wav` and `.m4a` also work). The number is the
 spoken line: `3.mp3` is the third time anyone talks. Lines without a recording use the built-in voice.
 If you add or remove a spoken line, renumber the recordings after it.
